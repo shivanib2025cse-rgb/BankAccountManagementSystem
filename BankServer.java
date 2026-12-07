@@ -76,7 +76,7 @@ public class BankServer {
         System.out.println("\n🚀 Server is actively running!");
         System.out.println("👉 Local Web UI URL  : http://localhost:" + port);
         System.out.println("👉 REST API Root     : http://localhost:" + port + "/api");
-        System.out.println("👉 Storage Mode      : " + (dataService.isUsingMySQL() ? "MySQL 8 (bankdb)" : "InMemory Fallback"));
+        System.out.println("👉 Storage Mode      : " + (dataService.isUsingMySQL() ? "PostgreSQL (Supabase)" : "InMemory Fallback"));
         System.out.println("👉 Serving Web Root  : " + WEB_DIR);
         System.out.println("\nPress Ctrl+C to terminate the server.\n");
     }
@@ -183,7 +183,7 @@ public class BankServer {
                 Map<String, Object> res = new LinkedHashMap<>();
                 res.put("status", "UP");
                 res.put("isMySQL", dataService.isUsingMySQL());
-                res.put("databaseMode", dataService.isUsingMySQL() ? "MySQL 8 (bankdb)" : "InMemory Fallback");
+                res.put("databaseMode", dataService.isUsingMySQL() ? "PostgreSQL (Supabase)" : "InMemory Fallback");
                 sendJsonResponse(exchange, 200, res);
                 return;
             }

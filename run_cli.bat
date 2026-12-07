@@ -17,7 +17,7 @@ if exist "lib\oracleJdk-27\bin\javac.exe" (
 )
 
 echo [Compiling Java classes...]
-"%JAVAC_CMD%" -encoding UTF-8 -cp "lib/mysql-connector-j-8.3.0.jar;." *.java
+"%JAVAC_CMD%" -encoding UTF-8 -cp "lib/postgresql-42.7.4.jar;." *.java
 
 if %ERRORLEVEL% NEQ 0 (
     echo [ERROR] Compilation failed.
@@ -26,6 +26,6 @@ if %ERRORLEVEL% NEQ 0 (
 )
 
 echo [Running Console Interface...]
-"%JAVA_CMD%" -cp ".;lib/mysql-connector-j-8.3.0.jar" Main
+"%JAVA_CMD%" -cp ".;lib/postgresql-42.7.4.jar" Main
 
 pause

@@ -40,14 +40,14 @@ public class BankDataService {
             if (connected) {
                 bankDAO.getAllBranches();
                 this.useMySQL = true;
-                System.out.println("[BankDataService] Connected to MySQL database successfully.");
+                System.out.println("[BankDataService] Connected to PostgreSQL database successfully.");
             } else {
                 this.useMySQL = false;
-                System.out.println("[BankDataService] MySQL unreachable. Operating in InMemory Simulation Mode.");
+                System.out.println("[BankDataService] Database unreachable. Operating in InMemory Simulation Mode.");
             }
         } catch (Throwable t) {
             this.useMySQL = false;
-            System.out.println("[BankDataService] MySQL connection check failed (" + t.getMessage() + "). Operating in InMemory Simulation Mode.");
+            System.out.println("[BankDataService] Database connection check failed (" + t.getMessage() + "). Operating in InMemory Simulation Mode.");
         }
         return this.useMySQL;
     }
@@ -735,7 +735,7 @@ public class BankDataService {
         stats.put("totalDeposits", totalDeposits);
         stats.put("totalLoanAmount", totalLoanAmount);
         stats.put("totalFdInvestments", totalFdAmount);
-        stats.put("databaseMode", useMySQL ? "MySQL (bankdb)" : "InMemory Simulation");
+        stats.put("databaseMode", useMySQL ? "PostgreSQL (Supabase)" : "InMemory Simulation");
         stats.put("isMySQL", useMySQL);
         return stats;
     }

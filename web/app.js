@@ -239,12 +239,12 @@ const App = (() => {
             });
             if (res.isMySQL) {
                 pill.className = 'db-status-pill online';
-                text.textContent = 'MySQL 8 (bankdb)';
-                if (reconnect) showToast('Connected to MySQL bankdb database!', 'success');
+                text.textContent = 'PostgreSQL (Supabase)';
+                if (reconnect) showToast('Connected to Supabase PostgreSQL database!', 'success');
             } else {
                 pill.className = 'db-status-pill fallback';
                 text.textContent = 'InMemory (Demo Mode)';
-                if (reconnect) showToast('Operating in InMemory Fallback (MySQL offline)', 'info');
+                if (reconnect) showToast('Operating in InMemory Fallback (database offline)', 'info');
             }
         } catch {
             pill.className = 'db-status-pill fallback';

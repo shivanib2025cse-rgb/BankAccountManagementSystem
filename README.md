@@ -17,14 +17,14 @@ Double-click `run_server.bat` in Windows Explorer or run from PowerShell:
 - Automatically compiles all Java classes.
 - Launches the embedded HTTP server on `http://localhost:8080`.
 - Automatically opens your default web browser to the modern dashboard!
-- Automatically connects to MySQL (`bankdb`), or activates seamless In-Memory Simulation if MySQL is offline.
+- Automatically connects to the Supabase PostgreSQL database, or activates seamless In-Memory Simulation if the database is offline.
 
 ### Option 2: Run the Classic Console CLI
 Double-click `run_cli.bat` or run:
 ```powershell
 .\run_cli.bat
 ```
-*(Or compile manually: `javac -cp "lib/mysql-connector-j-8.3.0.jar;." *.java` followed by `java -cp ".;lib/mysql-connector-j-8.3.0.jar" Main`)*
+*(Or compile manually: `javac -cp "lib/postgresql-42.7.4.jar;." *.java` followed by `java -cp ".;lib/postgresql-42.7.4.jar" Main`)*
 
 ---
 
@@ -116,16 +116,21 @@ Double-click `run_cli.bat` or run:
 
 ### 1. Prerequisites
 - **JDK 17 or later** (Embedded Oracle JDK 27 is also included in `lib/oracleJdk-27`)
-- **MySQL Server 8.0 or later**
-- **MySQL Connector/J JAR** (`mysql-connector-j-8.3.0.jar` included in `lib/` directory)
+- **A Supabase project** (free tier is enough). Supabase runs PostgreSQL.
+- **PostgreSQL JDBC driver**: download `postgresql-42.7.4.jar` from https://jdbc.postgresql.org/download/ and put it in the `lib/` folder
 
-### 2. Database Setup
-1. Start your local MySQL Server.
-2. Open MySQL CLI or MySQL Workbench and execute the `schema.sql` script to create the database, tables, views, triggers, stored procedures, and sample data:
-   ```bash
-   mysql -u root -p < schema.sql
+### 2. Database Setup (Supabase)
+1. In Supabase, open **SQL Editor → New query**, paste all of `schema.sql` and click **Run**. This creates the tables, view, triggers, functions and sample data. Running it again resets everything.
+2. Click **Connect** in the Supabase dashboard and choose **Session pooler** to get the host and user name.
+3. Set these environment variables before starting the application (the app has no checked-in credential defaults):
+   ```powershell
+   $env:DB_URL = "jdbc:postgresql://aws-0-ap-south-1.pooler.supabase.com:5432/postgres?sslmode=require"
+   $env:DB_USER = "postgres.YOUR_PROJECT_REF"
+   $env:DB_PASSWORD = "YOUR_DATABASE_PASSWORD"
    ```
-3. Configure `DB_URL`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET` (at least 32 bytes), and `AES_KEY` in the process environment before starting the application. The application deliberately has no checked-in credential defaults.
+   Also set `JWT_SECRET` (at least 32 bytes) and `AES_KEY`.
+
+The original MySQL version of the schema is kept in `schema_mysql.sql` for reference.
 
 ### 3. Compilation & Execution
 Simply run:

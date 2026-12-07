@@ -2,16 +2,16 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 
-// DATABASE CONNECTIVITY: Manages JDBC connections to MySQL database (bankdb)
+// DATABASE CONNECTIVITY: Manages JDBC connections to the PostgreSQL database (Supabase)
 public class DBConnection {
     // Security: Requiring credentials from the environment prevents leaked repository credentials from exposing the database.
 
     static {
         try {
-            // Load MySQL JDBC Driver
-            Class.forName("com.mysql.cj.jdbc.Driver");
+            // Load PostgreSQL JDBC Driver
+            Class.forName("org.postgresql.Driver");
         } catch (ClassNotFoundException e) {
-            System.err.println("CRITICAL ERROR: MySQL JDBC Driver not found on classpath!");
+            System.err.println("CRITICAL ERROR: PostgreSQL JDBC Driver not found on classpath!");
         }
     }
 

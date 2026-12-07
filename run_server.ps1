@@ -19,7 +19,7 @@ if (Test-Path "$PSScriptRoot\lib\oracleJdk-27\bin\javac.exe") {
 }
 
 Write-Host "`n[1/2] Compiling all Java backend source files..." -ForegroundColor Yellow
-& $javac --release 25 -encoding UTF-8 -cp "lib/mysql-connector-j-8.3.0.jar;." *.java
+& $javac --release 25 -encoding UTF-8 -cp "lib/postgresql-42.7.4.jar;." *.java
 
 if ($LASTEXITCODE -ne 0) {
     Write-Host "`n[ERROR] Compilation failed! Please verify Java installation." -ForegroundColor Red
@@ -31,4 +31,4 @@ Write-Host "[SUCCESS] Backend compiled successfully." -ForegroundColor Green
 Write-Host "`n[2/2] Launching Web Server on http://localhost:8080 ..." -ForegroundColor Yellow
 Start-Process "http://localhost:8080"
 
-& $java -cp ".;lib/mysql-connector-j-8.3.0.jar" BankServer
+& $java -cp ".;lib/postgresql-42.7.4.jar" BankServer

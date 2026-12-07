@@ -152,7 +152,7 @@ public class BankDAO {
              CallableStatement cstmt = conn.prepareCall(sql)) {
             cstmt.setInt(1, fromAcc);
             cstmt.setInt(2, toAcc);
-            cstmt.setDouble(3, amount);
+            cstmt.setBigDecimal(3, java.math.BigDecimal.valueOf(amount));
             cstmt.registerOutParameter(4, Types.VARCHAR);
 
             cstmt.execute();
@@ -312,7 +312,9 @@ public class BankDAO {
                 double remainingAmount = Math.max(0.0, loanAmount - amount);
                 String updatedStatus = remainingAmount <= 0 ? "CLOSED" : "APPROVED";
 
-                try (PreparedStatement pstmt = conn.prepareStatement("SET @txn_type = 'LOAN_EMI', @txn_desc = 'Loan EMI payment'")) {
+                // Tell trg_log_transaction how to label this balance change
+                try (PreparedStatement pstmt = conn.prepareStatement(
+                        "SELECT set_config('bank.txn_type', 'LOAN_EMI', false), set_config('bank.txn_desc', 'Loan EMI payment', false)")) {
                     pstmt.execute();
                 }
                 try (PreparedStatement pstmt = conn.prepareStatement("UPDATE account SET balance = ? WHERE account_no = ?")) {
@@ -368,7 +370,7 @@ public class BankDAO {
         // POLYMORPHISM: Dynamic interest calculation (4% for Savings, 0% for Current)
         double interest = acc.calculateInterest();
         if (interest > 0) {
-            String setVarSql = "SET @txn_type = 'INTEREST'";
+            String setVarSql = "SELECT set_config('bank.txn_type', 'INTEREST', false)";
             String updateSql = "UPDATE account SET balance = balance + ? WHERE account_no = ?";
             try (Connection conn = DBConnection.getConnection();
                  Statement stmt = conn.createStatement();
