@@ -5,3 +5,5 @@ lib/
 !.env.example
 lib/oracleJdk-27/
 backup.sql
+backup.sql
+.vscode/
