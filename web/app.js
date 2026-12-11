@@ -47,7 +47,7 @@ const App = (() => {
         branchReport: [],
         activeTab: 'dashboard',
         accountFilter: 'all',
-        theme: localStorage.getItem('novabank_theme') || 'dark',
+        theme: localStorage.getItem('novabank_theme') || 'light',
         token: null,
         inactivityTimer: null,
         logoutTimer: null,
