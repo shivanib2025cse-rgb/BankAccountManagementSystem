@@ -4,6 +4,37 @@
  */
 
 const App = (() => {
+    // ---- UI helpers: line icons, readable labels, Cr / Dr ledger marks ----
+    const ICON_PATHS = {
+        "check": "<path d=\"M20 6 9 17l-5-5\"/>",
+        "x": "<path d=\"M18 6 6 18M6 6l12 12\"/>",
+        "info": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4M12 8h.01\"/>",
+        "deposit": "<path d=\"M12 3v12\"/><path d=\"m7 10 5 5 5-5\"/><path d=\"M5 21h14\"/>",
+        "withdraw": "<path d=\"M12 15V3\"/><path d=\"m7 8 5-5 5 5\"/><path d=\"M5 21h14\"/>",
+        "trending": "<path d=\"m22 7-8.5 8.5-5-5L2 17\"/><path d=\"M16 7h6v6\"/>",
+        "snowflake": "<path d=\"M12 2v20M2 12h20M5 5l14 14M19 5 5 19\"/>",
+        "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4\"/>",
+        "book": "<path d=\"M12 7v14\"/><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/>",
+        "list": "<path d=\"M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01\"/>",
+        "card": "<rect width=\"20\" height=\"14\" x=\"2\" y=\"5\" rx=\"2\"/><path d=\"M2 10h20\"/>",
+        "unlock": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 9.9-1\"/>",
+        "user": "<circle cx=\"12\" cy=\"8\" r=\"5\"/><path d=\"M20 21a8 8 0 0 0-16 0\"/>",
+        "pin": "<path d=\"M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>",
+        "download": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/><path d=\"M12 15V3\"/>",
+        "printer": "<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><path d=\"M6 9V3h12v6\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\"/>"
+};
+    const icon = (name) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${ICON_PATHS[name] || ''}</svg>`;
+    const KEEP_UPPER = new Set(['FD', 'EMI', 'OD', 'IFSC', 'KYC', 'PIN', 'CSV']);
+    const humanize = (value) => {
+        if (value === null || value === undefined) return '';
+        const words = String(value).replace(/_/g, ' ').toLowerCase().split(' ');
+        return words.map((w, i) => KEEP_UPPER.has(w.toUpperCase()) ? w.toUpperCase() : (i === 0 ? w.charAt(0).toUpperCase() + w.slice(1) : w)).join(' ');
+    };
+    const CREDIT_TYPES = ['DEPOSIT', 'TRANSFER_IN', 'INTEREST', 'FD_MATURE'];
+    const ledgerTag = (txnType) => {
+        const cr = CREDIT_TYPES.includes(txnType);
+        return `<span class="ledger"><span class="ledger-mark ${cr ? 'cr' : 'dr'}" title="${cr ? 'Credit' : 'Debit'}">${cr ? 'Cr' : 'Dr'}</span>${humanize(txnType)}</span>`;
+    };
     // Application State
     const state = {
         accounts: [],
@@ -108,7 +139,7 @@ const App = (() => {
                 }});
                 state.token = result.token;
                 const loginLine = document.getElementById('lastLoginInfo');
-                if (loginLine) loginLine.textContent = result.lastLoginAt ? `Last login: ${result.lastLoginAt} · ${result.lastLoginIp || 'unknown IP'}` : 'This is your first recorded login.';
+                if (loginLine) loginLine.textContent = result.lastLoginAt ? `Last sign-in ${formatDateTime(result.lastLoginAt)} from ${result.lastLoginIp || 'an unknown IP'}` : 'This is your first recorded sign-in';
                 const pin = await apiRequest('/auth/pin-status');
                 if (!pin.hasPin) { form.hidden = true; pinSetup.hidden = false; }
                 else { gate.style.display = 'none'; startInactivityTimer(); checkHealth(false); loadAllData(); }
@@ -122,8 +153,8 @@ const App = (() => {
                     password: document.getElementById('registerPassword').value,
                     customerId: Number(document.getElementById('registerCustomer').value)
                 }});
-                message.style.color = '#86efac'; message.textContent = 'Registration successful. Sign in above.';
-            } catch (err) { message.style.color = '#fca5a5'; message.textContent = err.message; }
+                message.style.color = 'var(--success)'; message.textContent = 'Registration successful. Sign in above.';
+            } catch (err) { message.style.color = 'var(--danger)'; message.textContent = err.message; }
         });
         document.getElementById('pinSetupForm')?.addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -172,13 +203,15 @@ const App = (() => {
         const toast = document.createElement('div');
         toast.className = `toast toast-${type}`;
 
-        const icon = type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️';
-        toast.innerHTML = `<span>${icon}</span><span style="flex:1;">${message}</span>`;
+        const glyph = type === 'success' ? 'check' : type === 'error' ? 'x' : 'info';
+        const text = String(message ?? '').replace(/!+(?=\s|$)/g, '');
+        toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+        toast.innerHTML = `${icon(glyph)}<span style="flex:1;">${text}</span>`;
 
         container.appendChild(toast);
         setTimeout(() => {
             toast.style.opacity = '0';
-            toast.style.transform = 'translateX(100%)';
+            toast.style.transform = 'translateY(8px)';
             setTimeout(() => toast.remove(), 250);
         }, 4000);
     }
@@ -240,7 +273,7 @@ const App = (() => {
             if (res.isMySQL) {
                 pill.className = 'db-status-pill online';
                 text.textContent = 'PostgreSQL (Supabase)';
-                if (reconnect) showToast('Connected to Supabase PostgreSQL database!', 'success');
+                if (reconnect) showToast('Connected to Supabase PostgreSQL database', 'success');
             } else {
                 pill.className = 'db-status-pill fallback';
                 text.textContent = 'InMemory (Demo Mode)';
@@ -401,11 +434,9 @@ const App = (() => {
                 <tr>
                     <td><strong>#${t.txnId}</strong></td>
                     <td><code>${t.accountNo}</code></td>
-                    <td><span class="badge ${badgeClass}">${t.txnType}</span></td>
-                    <td><strong style="color: ${isCredit ? 'var(--success)' : 'var(--danger)'};">
-                        ${isCredit ? '+' : '-'}${formatCurrency(t.amount)}
-                    </strong></td>
-                    <td>${formatCurrency(t.balanceAfter)}</td>
+                    <td>${ledgerTag(t.txnType)}</td>
+                    <td class="num"><strong class="${isCredit ? 'amount-cr' : 'amount-dr'}">${isCredit ? '+' : '−'}${formatCurrency(t.amount)}</strong></td>
+                    <td class="num">${formatCurrency(t.balanceAfter)}</td>
                     <td><small class="text-muted">${formatDateTime(t.txnDate)}</small></td>
                 </tr>
             `;
@@ -429,20 +460,20 @@ const App = (() => {
                     <td><strong>${b.branchName}</strong></td>
                     <td><code>${b.ifscCode}</code></td>
                     <td>${b.city || '-'}</td>
-                    <td><span class="badge badge-accent">${b.totalAccounts} Accounts</span></td>
-                    <td><strong>${formatCurrency(b.totalBalance)}</strong></td>
+                    <td>${b.totalAccounts} ${b.totalAccounts === 1 ? 'account' : 'accounts'}</td>
+                    <td class="num"><strong>${formatCurrency(b.totalBalance)}</strong></td>
                 </tr>
             `).join('');
         }
 
         const maxBal = Math.max(...state.branchReport.map(b => b.totalBalance || 0), 1);
-        const barsHtml = state.branchReport.map(b => {
+        const barsHtml = [...state.branchReport].sort((x, y) => (y.totalBalance || 0) - (x.totalBalance || 0)).map(b => {
             const pct = Math.round(((b.totalBalance || 0) / maxBal) * 100);
             return `
                 <div class="branch-bar-item">
                     <div class="branch-bar-header">
                         <strong>${b.branchName} (${b.city || ''})</strong>
-                        <span>${formatCurrency(b.totalBalance)} (${b.totalAccounts} accs)</span>
+                        <span>${formatCurrency(b.totalBalance)} · ${b.totalAccounts} ${b.totalAccounts === 1 ? 'account' : 'accounts'}</span>
                     </div>
                     <div class="branch-bar-bg">
                         <div class="branch-bar-fill" style="width: ${pct}%;"></div>
@@ -484,30 +515,30 @@ const App = (() => {
         tbody.innerHTML = filtered.map(a => {
             const isSavings = a.accountType === 'SAVINGS';
             const badgeClass = isSavings ? 'badge-savings' : 'badge-current';
-            const typeLabel = isSavings ? 'SAVINGS (4%)' : 'CURRENT (OD)';
+            const typeLabel = isSavings ? 'Savings · 4%' : 'Current · OD';
             const isFrozen = (a.status || 'ACTIVE') === 'FROZEN';
-            const statusBadge = isFrozen ? '<span class="badge badge-frozen" style="margin-left:4px;">FROZEN</span>' : '';
+            const statusBadge = isFrozen ? '<span class="badge badge-frozen" style="margin-left:4px;">Frozen</span>' : '';
 
             return `
                 <tr>
                     <td><strong>#${a.accountNo}</strong></td>
                     <td>
                         <strong>${a.customerName}</strong> ${statusBadge}
-                        <div style="font-size: 0.72rem; color: var(--text-muted);">${a.phone || ''}</div>
+                        <div style="font-size: 12px; color: var(--text-muted);">${a.phone || ''}</div>
                     </td>
                     <td>${a.branchName}</td>
                     <td><code>${a.ifscCode}</code></td>
                     <td><span class="badge ${badgeClass}">${typeLabel}</span></td>
-                    <td><strong style="color: ${a.balance >= 0 ? 'var(--text-primary)' : 'var(--danger)'};">${formatCurrency(a.balance)}</strong></td>
+                    <td class="num"><strong style="color: ${a.balance >= 0 ? 'var(--text-primary)' : 'var(--danger)'};">${formatCurrency(a.balance)}</strong></td>
                     <td>${formatDate(a.openedOn)}</td>
                     <td>
-                        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                            <button class="btn btn-secondary btn-sm" onclick="App.quickDeposit(${a.accountNo})" title="Deposit">📥</button>
-                            <button class="btn btn-secondary btn-sm" onclick="App.quickWithdraw(${a.accountNo})" title="Withdraw">📤</button>
-                            <button class="btn btn-secondary btn-sm" onclick="App.applyInterest(${a.accountNo})" title="Add Yearly Interest">📈</button>
-                            <button class="btn btn-secondary btn-sm" onclick="App.toggleAccountStatus(${a.accountNo}, '${a.status || 'ACTIVE'}')" title="${isFrozen ? 'Unfreeze Account' : 'Freeze Account'}">${isFrozen ? '🔥 Unfreeze' : '❄️ Freeze'}</button>
-                            <button class="btn btn-secondary btn-sm" onclick="App.viewPassbook(${a.accountNo})" title="View Details">📖</button>
-                            <button class="btn btn-secondary btn-sm" onclick="App.viewAccountStatement(${a.accountNo})" title="Mini Statement">📜</button>
+                        <div class="row-actions">
+                            <button class="btn btn-secondary btn-sm btn-icon" onclick="App.quickDeposit(${a.accountNo})" title="Deposit" aria-label="Deposit">${icon('deposit')}</button>
+                            <button class="btn btn-secondary btn-sm btn-icon" onclick="App.quickWithdraw(${a.accountNo})" title="Withdraw" aria-label="Withdraw">${icon('withdraw')}</button>
+                            <button class="btn btn-secondary btn-sm btn-icon" onclick="App.applyInterest(${a.accountNo})" title="Add yearly interest" aria-label="Add yearly interest">${icon('trending')}</button>
+                            <button class="btn btn-secondary btn-sm" onclick="App.toggleAccountStatus(${a.accountNo}, '${a.status || 'ACTIVE'}')" title="${isFrozen ? 'Unfreeze account' : 'Freeze account'}">${isFrozen ? icon('sun') + 'Unfreeze' : icon('snowflake') + 'Freeze'}</button>
+                            <button class="btn btn-secondary btn-sm btn-icon" onclick="App.viewPassbook(${a.accountNo})" title="View passbook" aria-label="View passbook">${icon('book')}</button>
+                            <button class="btn btn-secondary btn-sm btn-icon" onclick="App.viewAccountStatement(${a.accountNo})" title="Mini statement" aria-label="Mini statement">${icon('list')}</button>
                         </div>
                     </td>
                 </tr>
@@ -540,13 +571,13 @@ const App = (() => {
             if (l.status === 'PENDING') {
                 actions = `
                     <div style="display:flex; gap:4px;">
-                        <button class="btn btn-secondary btn-sm" onclick="App.updateLoanStatus(${l.loanId}, 'APPROVED')">✅ Approve</button>
-                        <button class="btn btn-secondary btn-sm" onclick="App.updateLoanStatus(${l.loanId}, 'REJECTED')">❌ Reject</button>
+                        <button class="btn btn-secondary btn-sm" onclick="App.updateLoanStatus(${l.loanId}, 'APPROVED')">${icon('check')}Approve</button>
+                        <button class="btn btn-secondary btn-sm" onclick="App.updateLoanStatus(${l.loanId}, 'REJECTED')">${icon('x')}Reject</button>
                     </div>
                 `;
             } else if (l.status === 'APPROVED') {
                 actions = `
-                    <button class="btn btn-primary btn-sm" onclick="App.openPayLoanModal(${l.loanId}, ${l.amount})">💳 Pay EMI</button>
+                    <button class="btn btn-primary btn-sm" onclick="App.openPayLoanModal(${l.loanId}, ${l.amount})">${icon('card')}Pay EMI</button>
                 `;
             }
 
@@ -555,10 +586,10 @@ const App = (() => {
                     <td><strong>#${l.loanId}</strong></td>
                     <td><strong>${l.customerName || 'Customer #' + l.customerId}</strong></td>
                     <td>${l.branchName || 'Branch #' + l.branchId}</td>
-                    <td><span class="badge badge-accent">${l.loanType}</span></td>
-                    <td><strong>${formatCurrency(l.amount)}</strong></td>
+                    <td><span class="badge badge-accent">${humanize(l.loanType)}</span></td>
+                    <td class="num"><strong>${formatCurrency(l.amount)}</strong></td>
                     <td>${l.interestRate}% p.a.</td>
-                    <td><span class="badge ${statusClass}">${l.status}</span></td>
+                    <td><span class="badge ${statusClass}">${humanize(l.status)}</span></td>
                     <td>${actions}</td>
                 </tr>
             `;
@@ -578,7 +609,7 @@ const App = (() => {
         tbody.innerHTML = state.fds.map(fd => {
             const statusClass = fd.status === 'ACTIVE' ? 'badge-approved' : fd.status === 'MATURED' ? 'badge-matured' : 'badge-premature';
             const action = fd.status === 'ACTIVE'
-                ? `<button class="btn btn-secondary btn-sm" onclick="App.closeFixedDeposit(${fd.fdId})" title="Break/Liquidate FD">🔓 Liquidate</button>`
+                ? `<button class="btn btn-secondary btn-sm" onclick="App.closeFixedDeposit(${fd.fdId})" title="Close FD early">${icon('unlock')}Close early</button>`
                 : '-';
 
             return `
@@ -586,12 +617,12 @@ const App = (() => {
                     <td><strong>#${fd.fdId}</strong></td>
                     <td><code>Account #${fd.accountNo}</code></td>
                     <td><strong>${fd.customerName || 'Customer #' + fd.customerId}</strong></td>
-                    <td><strong>${formatCurrency(fd.principalAmount)}</strong></td>
+                    <td class="num"><strong>${formatCurrency(fd.principalAmount)}</strong></td>
                     <td><span class="badge badge-accent">${fd.interestRate}%</span></td>
-                    <td>${fd.tenureMonths} Months</td>
+                    <td>${fd.tenureMonths} months</td>
                     <td>${formatDate(fd.maturityDate)}</td>
-                    <td><strong style="color:var(--success);">${formatCurrency(fd.maturityAmount)}</strong></td>
-                    <td><span class="badge ${statusClass}">${fd.status}</span></td>
+                    <td class="num"><strong>${formatCurrency(fd.maturityAmount)}</strong></td>
+                    <td><span class="badge ${statusClass}">${humanize(fd.status)}</span></td>
                     <td>${action}</td>
                 </tr>
             `;
@@ -617,8 +648,8 @@ const App = (() => {
                 <td>${c.address || '-'}</td>
                 <td>
                     <div style="display:flex; gap:6px;">
-                        <button class="btn btn-secondary btn-sm" onclick="App.viewCustomerPortfolio(${c.customerId})">👤 360° Profile</button>
-                        <button class="btn btn-secondary btn-sm" onclick="App.openNewAccountForCustomer(${c.customerId})">+ Open Account</button>
+                        <button class="btn btn-secondary btn-sm" onclick="App.viewCustomerPortfolio(${c.customerId})">${icon('user')}Profile</button>
+                        <button class="btn btn-secondary btn-sm" onclick="App.openNewAccountForCustomer(${c.customerId})">Open account</button>
                     </div>
                 </td>
             </tr>
@@ -670,11 +701,9 @@ const App = (() => {
                 <tr>
                     <td><strong>#${t.txnId}</strong></td>
                     <td><code>Account #${t.accountNo}</code></td>
-                    <td><span class="badge ${badgeClass}">${t.txnType}</span></td>
-                    <td><strong style="color: ${isCredit ? 'var(--success)' : 'var(--danger)'};">
-                        ${isCredit ? '+' : '-'}${formatCurrency(t.amount)}
-                    </strong></td>
-                    <td>${formatCurrency(t.balanceAfter)}</td>
+                    <td>${ledgerTag(t.txnType)}</td>
+                    <td class="num"><strong class="${isCredit ? 'amount-cr' : 'amount-dr'}">${isCredit ? '+' : '−'}${formatCurrency(t.amount)}</strong></td>
+                    <td class="num">${formatCurrency(t.balanceAfter)}</td>
                     <td>${formatDateTime(t.txnDate)}</td>
                 </tr>
             `;
@@ -699,7 +728,7 @@ const App = (() => {
         selects.forEach(sel => {
             if (!sel) return;
             const curVal = sel.value;
-            sel.innerHTML = '<option value="">-- Choose Customer --</option>' +
+            sel.innerHTML = '<option value="">Choose customer</option>' +
                 state.customers.map(c => `<option value="${c.customerId}">${c.name} (#${c.customerId} - ${c.phone})</option>`).join('');
             if (curVal) sel.value = curVal;
         });
@@ -713,7 +742,7 @@ const App = (() => {
         selects.forEach(sel => {
             if (!sel) return;
             const curVal = sel.value;
-            sel.innerHTML = '<option value="">-- Choose Branch --</option>' +
+            sel.innerHTML = '<option value="">Choose branch</option>' +
                 state.branches.map(b => `<option value="${b.branchId}">${b.branchName} (${b.ifscCode} - ${b.city})</option>`).join('');
             if (curVal) sel.value = curVal;
         });
@@ -728,8 +757,8 @@ const App = (() => {
         selects.forEach(sel => {
             if (!sel) return;
             const curVal = sel.value;
-            sel.innerHTML = '<option value="">-- Select Account --</option>' +
-                state.accounts.map(a => `<option value="${a.accountNo}">#${a.accountNo} - ${a.customerName} (${a.accountType} | Bal: ${formatCurrency(a.balance)})</option>`).join('');
+            sel.innerHTML = '<option value="">Choose account</option>' +
+                state.accounts.map(a => `<option value="${a.accountNo}">#${a.accountNo} - ${a.customerName} (${humanize(a.accountType)} · ${formatCurrency(a.balance)})</option>`).join('');
             if (curVal) sel.value = curVal;
         });
     }
@@ -738,7 +767,7 @@ const App = (() => {
         const sel = document.getElementById('fdSourceAccount');
         if (!sel) return;
         const curVal = sel.value;
-        sel.innerHTML = '<option value="">-- Select Source Account --</option>' +
+        sel.innerHTML = '<option value="">Choose source account</option>' +
             state.accounts.map(a => `<option value="${a.accountNo}">#${a.accountNo} - ${a.customerName} (Bal: ${formatCurrency(a.balance)})</option>`).join('');
         if (curVal) sel.value = curVal;
     }
@@ -749,7 +778,7 @@ const App = (() => {
         if (!fromSel || !toSel) return;
 
         const options = state.accounts.map(a =>
-            `<option value="${a.accountNo}">#${a.accountNo} - ${a.customerName} (${a.accountType} | Bal: ${formatCurrency(a.balance)})</option>`
+            `<option value="${a.accountNo}">#${a.accountNo} - ${a.customerName} (${humanize(a.accountType)} · ${formatCurrency(a.balance)})</option>`
         ).join('');
 
         const fromVal = fromSel.value;
@@ -767,8 +796,8 @@ const App = (() => {
         const sel = document.getElementById('statementAccountSelect');
         if (!sel) return;
         const curVal = sel.value;
-        sel.innerHTML = '<option value="">-- All Bank Transactions (Global Ledger) --</option>' +
-            state.accounts.map(a => `<option value="${a.accountNo}">Account #${a.accountNo} (${a.customerName} - ${a.accountType})</option>`).join('');
+        sel.innerHTML = '<option value="">All accounts (full ledger)</option>' +
+            state.accounts.map(a => `<option value="${a.accountNo}">Account #${a.accountNo} (${a.customerName}, ${humanize(a.accountType)})</option>`).join('');
         if (curVal) sel.value = curVal;
     }
 
@@ -777,12 +806,12 @@ const App = (() => {
         const text = document.getElementById('transferSourceBalanceText');
         if (!text) return;
         if (!fromAccNo) {
-            text.textContent = 'Available Balance: -';
+            text.textContent = 'Available balance: -';
             return;
         }
         const acc = state.accounts.find(a => a.accountNo === fromAccNo);
         if (acc) {
-            text.innerHTML = `Available Balance: <strong>${formatCurrency(acc.balance)}</strong> (${acc.accountType})`;
+            text.innerHTML = `Available balance: <strong>${formatCurrency(acc.balance)}</strong> (${humanize(acc.accountType)})`;
         }
     }
 
@@ -796,11 +825,11 @@ const App = (() => {
         const text = document.getElementById('depositCurrentBal');
         if (!text) return;
         if (!accNo) {
-            text.textContent = 'Current Balance: -';
+            text.textContent = 'Current balance: -';
             return;
         }
         const acc = state.accounts.find(a => a.accountNo === accNo);
-        text.innerHTML = acc ? `Current Balance: <strong>${formatCurrency(acc.balance)}</strong>` : '-';
+        text.innerHTML = acc ? `Current balance: <strong>${formatCurrency(acc.balance)}</strong>` : '-';
     }
 
     function updateWithdrawPreview() {
@@ -809,14 +838,14 @@ const App = (() => {
         const note = document.getElementById('withdrawRuleNote');
         if (!text) return;
         if (!accNo) {
-            text.textContent = 'Current Balance: -';
+            text.textContent = 'Current balance: -';
             return;
         }
         const acc = state.accounts.find(a => a.accountNo === accNo);
         if (acc) {
-            text.innerHTML = `Current Balance: <strong>${formatCurrency(acc.balance)}</strong>`;
+            text.innerHTML = `Current balance: <strong>${formatCurrency(acc.balance)}</strong>`;
             if (acc.accountType === 'SAVINGS') {
-                note.innerHTML = `⚠️ <strong>Savings Account:</strong> Minimum balance of Rs. 1000.00 required. Max withdrawable now: <strong>${formatCurrency(Math.max(0, acc.balance - 1000))}</strong>.`;
+                note.innerHTML = `${icon('info')}<span><strong>Savings account:</strong> keeps a minimum balance of Rs. 1,000.00. You can withdraw up to <strong>${formatCurrency(Math.max(0, acc.balance - 1000))}</strong> now.</span>`;
             } else {
                 note.innerHTML = `ℹ️ <strong>Current Account:</strong> Overdraft allowed up to Rs. 10,000.00. Max withdrawable now: <strong>${formatCurrency(acc.balance + 10000)}</strong>.`;
             }
@@ -862,7 +891,7 @@ const App = (() => {
 
         document.getElementById('emiAmountLabel').textContent = formatCurrency(P);
         document.getElementById('emiRateLabel').textContent = annualRate.toFixed(2) + '%';
-        document.getElementById('emiTenureLabel').textContent = `${n} Months (${(n / 12).toFixed(1)} Yrs)`;
+        document.getElementById('emiTenureLabel').textContent = `${n} months (${(n / 12).toFixed(1)} yrs)`;
 
         const r = (annualRate / 12.0) / 100.0;
         const factor = Math.pow(1.0 + r, n);
@@ -901,11 +930,11 @@ const App = (() => {
         const text = document.getElementById('fdSourceBalText');
         if (!text) return;
         if (!accNo) {
-            text.textContent = 'Available Balance: -';
+            text.textContent = 'Available balance: -';
             return;
         }
         const acc = state.accounts.find(a => a.accountNo === accNo);
-        text.innerHTML = acc ? `Available Balance: <strong>${formatCurrency(acc.balance)}</strong>` : '-';
+        text.innerHTML = acc ? `Available balance: <strong>${formatCurrency(acc.balance)}</strong>` : '-';
     }
 
     function updateFDModalProjection() {
@@ -924,7 +953,7 @@ const App = (() => {
 
         const box = document.getElementById('fdModalProjection');
         if (box) {
-            box.innerHTML = `💎 Estimated Maturity Value: <strong>${formatCurrency(maturity)}</strong> @ ${rate}% p.a. (Maturity: ${formatDate(d.toISOString())})`;
+            box.innerHTML = `Estimated maturity value: <strong>${formatCurrency(maturity)}</strong> at ${rate}% p.a. (matures ${formatDate(d.toISOString())})`;
         }
     }
 
@@ -942,7 +971,7 @@ const App = (() => {
                 method: 'POST',
                 body: { customerId, branchId, accountType, initialBalance }
             });
-            showToast(res.message || 'Account opened successfully!', 'success');
+            showToast(res.message || 'Account opened successfully', 'success');
             closeModal('modalOpenAccount');
             e.target.reset();
             await loadAllData();
@@ -964,7 +993,7 @@ const App = (() => {
                 method: 'POST',
                 body: { accountNo, principalAmount, interestRate, tenureMonths }
             });
-            showToast(res.message || 'Fixed deposit certificate issued!', 'success');
+            showToast(res.message || 'Fixed deposit certificate issued', 'success');
             closeModal('modalOpenFD');
             e.target.reset();
             await loadAllData();
@@ -1028,8 +1057,8 @@ const App = (() => {
         document.getElementById('payLoanId').value = loanId;
         document.getElementById('payLoanAmount').value = Math.min(remainingAmount, 5000);
         document.getElementById('payLoanMeta').innerHTML = `
-            <div><strong>Loan #${loanId}</strong> (${loan ? loan.loanType : ''} LOAN)</div>
-            <div style="font-size:0.82rem; color:#94a3b8; margin-top:4px;">
+            <div><strong>Loan #${loanId}</strong> (${loan ? humanize(loan.loanType) : ''} loan)</div>
+            <div style="font-size:13px; color:var(--text-muted); margin-top:4px;">
                 Customer: <strong>${loan ? loan.customerName : ''}</strong> | Outstanding: <strong>${formatCurrency(remainingAmount)}</strong>
             </div>
         `;
@@ -1047,7 +1076,7 @@ const App = (() => {
                 method: 'POST',
                 body: { accountNo, amount }
             });
-            showToast(res.message || 'Payment debited successfully!', 'success');
+            showToast(res.message || 'Payment debited successfully', 'success');
             closeModal('modalPayLoan');
             await loadAllData();
         } catch (err) {
@@ -1058,7 +1087,7 @@ const App = (() => {
     async function viewCustomerPortfolio(customerId) {
         const content = document.getElementById('customerPortfolioContent');
         openModal('modalCustomerPortfolio');
-        content.innerHTML = '<div class="text-center">Loading 360° financial portfolio...</div>';
+        content.innerHTML = '<div class="text-center text-muted">Loading portfolio</div>';
 
         try {
             const data = await apiRequest(`/customers/${customerId}/portfolio`);
@@ -1072,93 +1101,93 @@ const App = (() => {
                     <div class="card-top">
                         <div>
                             <h2>${c.name}</h2>
-                            <span style="color:#94a3b8; font-size:0.8rem;">Customer #${c.customerId}</span>
+                            <span style="color:var(--text-muted); font-size:13px;">Customer #${c.customerId}</span>
                         </div>
                         <div style="text-align:right;">
-                            <span style="font-size:0.75rem; color:#94a3b8;">CONTACT</span>
+                            <span style="font-size:12px; color:var(--text-muted);">Contact</span>
                             <div><strong>${c.phone}</strong></div>
-                            <div style="font-size:0.78rem; color:#38bdf8;">${c.email || 'No email registered'}</div>
+                            <div style="font-size:13px; color:var(--text-secondary);">${c.email || 'No email registered'}</div>
                         </div>
                     </div>
-                    <div style="font-size:0.82rem; color:#cbd5e1; margin-top:8px;">
-                        📍 ${c.address || 'No address registered'}
+                    <div style="font-size:13px; color:var(--text-secondary); margin-top:8px; display:flex; gap:8px; align-items:center;">
+                        ${icon('pin')}${c.address || 'No address registered'}
                     </div>
                 </div>
 
                 <div class="portfolio-kpis">
                     <div class="portfolio-kpi-item">
-                        <span>Liquid Deposits</span>
-                        <strong style="color:var(--success);">${formatCurrency(data.totalDeposits)}</strong>
+                        <span>Deposits</span>
+                        <strong>${formatCurrency(data.totalDeposits)}</strong>
                     </div>
                     <div class="portfolio-kpi-item">
-                        <span>FD Investments</span>
-                        <strong style="color:#38bdf8;">${formatCurrency(data.totalInvestments)}</strong>
+                        <span>FD investments</span>
+                        <strong>${formatCurrency(data.totalInvestments)}</strong>
                     </div>
                     <div class="portfolio-kpi-item">
-                        <span>Loan Liabilities</span>
+                        <span>Loans outstanding</span>
                         <strong style="color:var(--danger);">${formatCurrency(data.totalDebt)}</strong>
                     </div>
                     <div class="portfolio-kpi-item">
-                        <span>Net Bank Worth</span>
-                        <strong style="color:var(--primary);">${formatCurrency(data.netWorth)}</strong>
+                        <span>Net position</span>
+                        <strong>${formatCurrency(data.netWorth)}</strong>
                     </div>
                 </div>
 
-                <h4 style="margin: 16px 0 8px 0; font-size: 0.92rem;">Linked Bank Accounts (${accs.length})</h4>
+                <h4 style="margin: 24px 0 8px; font-size: 14px; font-weight: 500;">Accounts (${accs.length})</h4>
                 <div class="table-responsive" style="margin-bottom: 16px;">
                     <table class="data-table">
                         <thead>
-                            <tr><th>Account #</th><th>Type</th><th>Branch</th><th>Balance</th><th>Status</th></tr>
+                            <tr><th>Account #</th><th>Type</th><th>Branch</th><th class="num">Balance</th><th>Status</th></tr>
                         </thead>
                         <tbody>
                             ${accs.length ? accs.map(a => `
                                 <tr>
                                     <td><strong>#${a.accountNo}</strong></td>
-                                    <td><span class="badge ${a.accountType === 'SAVINGS' ? 'badge-savings' : 'badge-current'}">${a.accountType}</span></td>
+                                    <td><span class="badge ${a.accountType === 'SAVINGS' ? 'badge-savings' : 'badge-current'}">${humanize(a.accountType)}</span></td>
                                     <td>${a.branchName}</td>
-                                    <td><strong>${formatCurrency(a.balance)}</strong></td>
-                                    <td><span class="badge ${a.status === 'ACTIVE' ? 'badge-approved' : 'badge-frozen'}">${a.status}</span></td>
+                                    <td class="num"><strong>${formatCurrency(a.balance)}</strong></td>
+                                    <td><span class="badge ${a.status === 'ACTIVE' ? 'badge-approved' : 'badge-frozen'}">${humanize(a.status)}</span></td>
                                 </tr>
                             `).join('') : '<tr><td colspan="5" class="text-center text-muted">No accounts opened.</td></tr>'}
                         </tbody>
                     </table>
                 </div>
 
-                <h4 style="margin: 16px 0 8px 0; font-size: 0.92rem;">Fixed Deposits (${fds.length})</h4>
+                <h4 style="margin: 24px 0 8px; font-size: 14px; font-weight: 500;">Fixed deposits (${fds.length})</h4>
                 <div class="table-responsive" style="margin-bottom: 16px;">
                     <table class="data-table">
                         <thead>
-                            <tr><th>FD #</th><th>Principal</th><th>Rate</th><th>Maturity Date</th><th>Maturity Value</th><th>Status</th></tr>
+                            <tr><th>FD #</th><th class="num">Principal</th><th>Rate</th><th>Maturity date</th><th class="num">Maturity value</th><th>Status</th></tr>
                         </thead>
                         <tbody>
                             ${fds.length ? fds.map(f => `
                                 <tr>
                                     <td><strong>#${f.fdId}</strong></td>
-                                    <td><strong>${formatCurrency(f.principalAmount)}</strong></td>
+                                    <td class="num"><strong>${formatCurrency(f.principalAmount)}</strong></td>
                                     <td>${f.interestRate}%</td>
                                     <td>${formatDate(f.maturityDate)}</td>
-                                    <td><strong style="color:var(--success);">${formatCurrency(f.maturityAmount)}</strong></td>
-                                    <td><span class="badge ${f.status === 'ACTIVE' ? 'badge-approved' : 'badge-premature'}">${f.status}</span></td>
+                                    <td class="num"><strong>${formatCurrency(f.maturityAmount)}</strong></td>
+                                    <td><span class="badge ${f.status === 'ACTIVE' ? 'badge-approved' : 'badge-premature'}">${humanize(f.status)}</span></td>
                                 </tr>
                             `).join('') : '<tr><td colspan="6" class="text-center text-muted">No fixed deposits.</td></tr>'}
                         </tbody>
                     </table>
                 </div>
 
-                <h4 style="margin: 16px 0 8px 0; font-size: 0.92rem;">Loan Facilities (${loans.length})</h4>
+                <h4 style="margin: 24px 0 8px; font-size: 14px; font-weight: 500;">Loans (${loans.length})</h4>
                 <div class="table-responsive">
                     <table class="data-table">
                         <thead>
-                            <tr><th>Loan #</th><th>Facility</th><th>Remaining Principal</th><th>Interest</th><th>Status</th></tr>
+                            <tr><th>Loan #</th><th>Facility</th><th class="num">Remaining principal</th><th>Interest</th><th>Status</th></tr>
                         </thead>
                         <tbody>
                             ${loans.length ? loans.map(l => `
                                 <tr>
                                     <td><strong>#${l.loanId}</strong></td>
-                                    <td><span class="badge badge-accent">${l.loanType}</span></td>
-                                    <td><strong>${formatCurrency(l.amount)}</strong></td>
+                                    <td><span class="badge badge-accent">${humanize(l.loanType)}</span></td>
+                                    <td class="num"><strong>${formatCurrency(l.amount)}</strong></td>
                                     <td>${l.interestRate}%</td>
-                                    <td><span class="badge ${l.status === 'APPROVED' ? 'badge-approved' : l.status === 'CLOSED' ? 'badge-closed' : 'badge-pending'}">${l.status}</span></td>
+                                    <td><span class="badge ${l.status === 'APPROVED' ? 'badge-approved' : l.status === 'CLOSED' ? 'badge-closed' : 'badge-pending'}">${humanize(l.status)}</span></td>
                                 </tr>
                             `).join('') : '<tr><td colspan="5" class="text-center text-muted">No active loans.</td></tr>'}
                         </tbody>
@@ -1174,7 +1203,7 @@ const App = (() => {
         const accNo = parseInt(document.getElementById('statementAccountSelect')?.value) || 0;
         const url = `${API_BASE}/transactions/csv${accNo > 0 ? '?accountNo=' + accNo : ''}`;
         window.open(url, '_blank');
-        showToast('Exporting transaction ledger to CSV...', 'info');
+        showToast('Exporting the ledger as CSV', 'info');
     }
 
     async function handleDepositSubmit(e) {
@@ -1187,7 +1216,7 @@ const App = (() => {
                 method: 'POST',
                 body: { amount }
             });
-            showToast(res.message || 'Deposit completed!', 'success');
+            showToast(res.message || 'Deposit completed', 'success');
             closeModal('modalDeposit');
             e.target.reset();
             await loadAllData();
@@ -1207,7 +1236,7 @@ const App = (() => {
                 method: 'POST',
                 body: { amount, transactionPin }
             });
-            showToast(res.message || 'Withdrawal completed!', 'success');
+            showToast(res.message || 'Withdrawal completed', 'success');
             closeModal('modalWithdraw');
             e.target.reset();
             await loadAllData();
@@ -1237,18 +1266,18 @@ const App = (() => {
             });
 
             resultBox.style.display = 'block';
-            resultText.innerHTML = `<span style="color:var(--success); font-weight:700;">[RESULT] ${res.message}</span>`;
+            resultText.innerHTML = `<span style="color:var(--success); font-weight:500;">${res.message}</span>`;
             showToast(res.message, 'success');
             document.getElementById('transferAmount').value = '';
             document.getElementById('transferPin').value = '';
             await loadAllData();
         } catch (err) {
             resultBox.style.display = 'block';
-            resultText.innerHTML = `<span style="color:var(--danger); font-weight:700;">[ERROR] ${err.message}</span>`;
+            resultText.innerHTML = `<span style="color:var(--danger); font-weight:500;">${err.message}</span>`;
             showToast(err.message, 'error');
         } finally {
             btn.disabled = false;
-            btn.textContent = 'Execute Stored Procedure Transfer';
+            btn.textContent = 'Transfer funds';
         }
     }
 
@@ -1264,7 +1293,7 @@ const App = (() => {
                 method: 'POST',
                 body: { name, phone, email, address }
             });
-            showToast(res.message || 'Customer registered!', 'success');
+            showToast(res.message || 'Customer registered', 'success');
             closeModal('modalAddCustomer');
             e.target.reset();
             await loadCustomers();
@@ -1285,7 +1314,7 @@ const App = (() => {
                 method: 'POST',
                 body: { branchName, ifscCode, city }
             });
-            showToast(res.message || 'Branch registered!', 'success');
+            showToast(res.message || 'Branch registered', 'success');
             closeModal('modalAddBranch');
             e.target.reset();
             await loadBranches();
@@ -1308,7 +1337,7 @@ const App = (() => {
                 method: 'POST',
                 body: { customerId, branchId, loanType, amount, interestRate }
             });
-            showToast(res.message || 'Loan application submitted!', 'success');
+            showToast(res.message || 'Loan application submitted', 'success');
             closeModal('modalApplyLoan');
             e.target.reset();
             await loadLoans();
@@ -1355,7 +1384,7 @@ const App = (() => {
     async function viewPassbook(accNo) {
         const content = document.getElementById('accountDetailsContent');
         openModal('modalAccountDetails');
-        content.innerHTML = '<div class="text-center">Loading passbook...</div>';
+        content.innerHTML = '<div class="text-center text-muted">Loading passbook</div>';
 
         try {
             const ad = await apiRequest(`/accounts/${accNo}`);
@@ -1363,23 +1392,23 @@ const App = (() => {
                 <div class="passbook-card">
                     <div class="card-top">
                         <div>
-                            <span class="badge ${ad.accountType === 'SAVINGS' ? 'badge-savings' : 'badge-current'}">${ad.accountType} ACCOUNT</span>
-                            <span class="badge ${ad.status === 'ACTIVE' ? 'badge-approved' : 'badge-frozen'}" style="margin-left:6px;">${ad.status || 'ACTIVE'}</span>
-                            <h2 style="margin-top: 6px;">#${ad.accountNo}</h2>
+                            <span class="badge ${ad.accountType === 'SAVINGS' ? 'badge-savings' : 'badge-current'}">${humanize(ad.accountType)} account</span>
+                            <span class="badge ${ad.status === 'ACTIVE' ? 'badge-approved' : 'badge-frozen'}" style="margin-left:4px;">${humanize(ad.status || 'ACTIVE')}</span>
+                            <h2 style="margin-top: 8px; font-family: var(--font-mono); font-weight: 500; font-size: 18px;">${ad.accountNo}</h2>
                         </div>
                         <div style="text-align: right;">
-                            <span style="font-size: 0.72rem; color: #94a3b8;">BRANCH</span>
-                            <div style="font-weight: 700;">${ad.branchName}</div>
-                            <code style="font-size: 0.75rem; color: #38bdf8;">${ad.ifscCode}</code>
+                            <span style="font-size: 12px; color: var(--text-muted);">Branch</span>
+                            <div style="font-weight: 500;">${ad.branchName}</div>
+                            <code style="font-size: 12px; color: var(--text-secondary);">${ad.ifscCode}</code>
                         </div>
                     </div>
                     <div class="acc-balance">
-                        <span style="font-size: 0.75rem; color: #94a3b8; display: block; font-weight: normal;">CURRENT BALANCE</span>
+                        <span style="font-size: 12px; color: var(--text-muted); display: block; font-weight: 400;">Current balance</span>
                         ${formatCurrency(ad.balance)}
                     </div>
                     <div class="card-grid">
                         <div>
-                            <span>Account Holder</span>
+                            <span>Account holder</span>
                             <strong>${ad.customerName}</strong>
                         </div>
                         <div>
@@ -1387,27 +1416,27 @@ const App = (() => {
                             <strong>#${ad.customerId}</strong>
                         </div>
                         <div>
-                            <span>Phone Number</span>
+                            <span>Phone</span>
                             <strong>${ad.phone}</strong>
                         </div>
                         <div>
-                            <span>Email Address</span>
+                            <span>Email</span>
                             <strong>${ad.email || 'N/A'}</strong>
                         </div>
                         <div>
-                            <span>Date Opened</span>
+                            <span>Opened on</span>
                             <strong>${formatDate(ad.openedOn)}</strong>
                         </div>
                         <div>
-                            <span>Interest Rate</span>
+                            <span>Interest rate</span>
                             <strong>${ad.accountType === 'SAVINGS' ? '4.00% p.a.' : '0.00% (Overdraft Rs. 10,000)'}</strong>
                         </div>
                     </div>
                 </div>
-                <div style="text-align: right; margin-top: 14px; display:flex; gap:8px; justify-content:flex-end;">
-                    <button class="btn btn-secondary btn-sm" onclick="App.viewAccountStatement(${ad.accountNo})">📜 Mini Statement</button>
-                    <button class="btn btn-secondary btn-sm" onclick="App.exportTransactionsCSV()">📥 Export CSV</button>
-                    <button class="btn btn-secondary btn-sm" onclick="window.print()">🖨️ Print Passbook</button>
+                <div style="margin-top: 16px; display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+                    <button class="btn btn-secondary btn-sm" onclick="App.viewAccountStatement(${ad.accountNo})">${icon('list')}Mini statement</button>
+                    <button class="btn btn-secondary btn-sm" onclick="App.exportTransactionsCSV()">${icon('download')}Export CSV</button>
+                    <button class="btn btn-secondary btn-sm" onclick="window.print()">${icon('printer')}Print passbook</button>
                 </div>
             `;
         } catch (err) {
@@ -1441,7 +1470,7 @@ const App = (() => {
         if (banner && meta && acc) {
             banner.style.display = 'block';
             meta.innerHTML = `
-                Showing the last 10 transactions for <strong>Account #${acc.accountNo}</strong> (${acc.customerName} | ${acc.accountType} | Current Balance: <strong>${formatCurrency(acc.balance)}</strong>):
+                Showing the last 10 transactions for <strong>Account #${acc.accountNo}</strong> (${acc.customerName}, ${humanize(acc.accountType)}, current balance <strong>${formatCurrency(acc.balance)}</strong>)
             `;
         }
 
@@ -1461,11 +1490,9 @@ const App = (() => {
                     <tr>
                         <td><strong>#${t.txnId}</strong></td>
                         <td><code>Account #${t.accountNo}</code></td>
-                        <td><span class="badge ${badgeClass}">${t.txnType}</span></td>
-                        <td><strong style="color: ${isCredit ? 'var(--success)' : 'var(--danger)'};">
-                            ${isCredit ? '+' : '-'}${formatCurrency(t.amount)}
-                        </strong></td>
-                        <td>${formatCurrency(t.balanceAfter)}</td>
+                        <td>${ledgerTag(t.txnType)}</td>
+                        <td class="num"><strong class="${isCredit ? 'amount-cr' : 'amount-dr'}">${isCredit ? '+' : '−'}${formatCurrency(t.amount)}</strong></td>
+                        <td class="num">${formatCurrency(t.balanceAfter)}</td>
                         <td>${formatDateTime(t.txnDate)}</td>
                     </tr>
                 `;
@@ -1590,4 +1617,20 @@ const App = (() => {
 // Boot Application
 document.addEventListener('DOMContentLoaded', () => {
     App.init();
+});
+
+// Mobile navigation: the sidebar slides in from the menu button on small screens
+document.addEventListener('DOMContentLoaded', () => {
+    const toggle = document.getElementById('menuToggle');
+    const scrim = document.getElementById('navScrim');
+    if (!toggle) return;
+    const setOpen = (open) => {
+        document.body.classList.toggle('nav-open', open);
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    };
+    toggle.addEventListener('click', () => setOpen(!document.body.classList.contains('nav-open')));
+    scrim?.addEventListener('click', () => setOpen(false));
+    document.querySelectorAll('.nav-item').forEach(item => item.addEventListener('click', () => setOpen(false)));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
 });

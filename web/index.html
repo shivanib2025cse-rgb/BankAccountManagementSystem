@@ -7,13 +7,13 @@
     <link rel="stylesheet" href="style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
 <body class="theme-dark">
 
     <div id="authGate" class="auth-gate" role="dialog" aria-modal="true" aria-labelledby="authTitle">
         <div class="auth-card">
-            <div class="brand-logo auth-logo">NB</div>
+            <div class="auth-logo" aria-hidden="true"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21v-9"/><path d="M9.5 21v-9"/><path d="M14.5 21v-9"/><path d="M19 21v-9"/><path d="M2 9.5 12 4l10 5.5"/><path d="M3 12h18"/></svg></div>
             <h1 id="authTitle">Sign in to NovaBank</h1>
             <p class="subtitle">Your session is private and expires after inactivity.</p>
             <form id="loginForm">
@@ -40,6 +40,7 @@
         <button id="staySignedIn" class="btn btn-primary btn-sm" type="button">Stay signed in</button>
     </div>
 
+    <div class="nav-scrim" id="navScrim"></div>
     <div class="app-container">
         <!-- SIDEBAR -->
         <aside class="sidebar">
@@ -51,7 +52,7 @@
                 </div>
                 <div class="brand-text">
                     <h2>NovaBank</h2>
-                    <span>DBMS & OOP System</span>
+                    <span>DBMS & OOP system</span>
                 </div>
             </div>
 
@@ -66,7 +67,7 @@
                 </button>
                 <button class="nav-item" data-tab="transfer">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
-                    <span>Fund Transfer</span>
+                    <span>Fund transfer</span>
                 </button>
                 <button class="nav-item" data-tab="transactions">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
@@ -74,11 +75,11 @@
                 </button>
                 <button class="nav-item" data-tab="loans">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-                    <span>Loans & Credit</span>
+                    <span>Loans & credit</span>
                 </button>
                 <button class="nav-item" data-tab="fds">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-                    <span>Fixed Deposits</span>
+                    <span>Fixed deposits</span>
                 </button>
                 <button class="nav-item" data-tab="customers">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -90,7 +91,7 @@
                 </button>
                 <button class="nav-item" data-tab="reports">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
-                    <span>Analytics & Reports</span>
+                    <span>Analytics & reports</span>
                 </button>
             </nav>
 
@@ -98,10 +99,10 @@
                 <div class="db-status-pill" id="dbStatusPill" title="Click to test database connection">
                     <span class="status-dot"></span>
                     <span class="status-text" id="dbStatusText">Checking DB...</span>
-                    <button class="btn-icon-tiny" id="btnRefreshDb" title="Reconnect Database">🔄</button>
+                    <button class="btn-icon-tiny" id="btnRefreshDb" title="Reconnect database" aria-label="Reconnect database"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button>
                 </div>
                 <div class="theme-switch-row">
-                    <span>Dark Theme</span>
+                    <span>Dark theme</span>
                     <button class="theme-toggle-btn" id="themeToggle" aria-label="Toggle theme">
                         <span class="theme-toggle-slider"></span>
                     </button>
@@ -113,20 +114,21 @@
         <main class="main-content">
             <!-- TOP BAR -->
             <header class="topbar">
+                <button class="btn btn-secondary btn-icon menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
                 <div class="topbar-search">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                    <input type="text" id="globalSearchInput" placeholder="Quick search accounts, customers, IFSC...">
+                    <input type="text" id="globalSearchInput" placeholder="Search accounts, customers, IFSC" aria-label="Search">
                 </div>
                 <div class="topbar-actions">
                     <div class="system-time" id="systemClock"></div>
                     <button class="btn btn-secondary btn-sm" onclick="App.openModal('modalDeposit')">
-                        <span>📥 Deposit</span>
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span class="btn-label">Deposit</span>
                     </button>
                     <button class="btn btn-secondary btn-sm" onclick="App.openModal('modalWithdraw')">
-                        <span>📤 Withdraw</span>
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/></svg><span class="btn-label">Withdraw</span>
                     </button>
-                    <button class="btn btn-primary btn-sm" onclick="App.openModal('modalOpenAccount')">
-                        <span>+ Open Account</span>
+                    <button class="btn btn-primary btn-sm" onclick="App.openModal('modalOpenAccount')" aria-label="Open account">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span>Open<span class="btn-label-long"> account</span></span>
                     </button>
                 </div>
             </header>
@@ -137,83 +139,78 @@
                 <section class="tab-pane active" id="pane-dashboard">
                     <div class="page-title-row">
                         <div>
-                            <h1>System Overview</h1>
-                            <p class="subtitle">Real-time status of accounts, liquidity, customers, and operations</p>
+                            <h1>System overview</h1>
+                            <p class="subtitle">Accounts, liquidity and activity across all branches</p>
                             <p id="lastLoginInfo" class="form-help" aria-live="polite"></p>
                         </div>
                         <div class="header-pills">
                             <span class="badge badge-accent">JDK 27 & PostgreSQL</span>
-                            <span class="badge badge-outline">ACID & Stored Procedures</span>
+                            <span class="badge badge-outline">ACID & stored procedures</span>
                         </div>
                     </div>
 
                     <!-- STATS CARDS -->
                     <div class="stats-grid">
                         <div class="stat-card stat-primary">
-                            <div class="stat-icon">💰</div>
                             <div class="stat-info">
-                                <span class="stat-label">Total Deposits</span>
+                                <span class="stat-label">Total deposits</span>
                                 <h3 class="stat-value" id="statDeposits">Rs. 0.00</h3>
                                 <span class="stat-sub">Across all savings & current accounts</span>
                             </div>
                         </div>
                         <div class="stat-card">
-                            <div class="stat-icon">💳</div>
                             <div class="stat-info">
-                                <span class="stat-label">Active Accounts</span>
+                                <span class="stat-label">Active accounts</span>
                                 <h3 class="stat-value" id="statAccounts">0</h3>
-                                <span class="stat-sub">Savings & Current</span>
+                                <span class="stat-sub">Savings and current</span>
                             </div>
                         </div>
                         <div class="stat-card">
-                            <div class="stat-icon">👥</div>
                             <div class="stat-info">
-                                <span class="stat-label">Total Customers</span>
+                                <span class="stat-label">Customers</span>
                                 <h3 class="stat-value" id="statCustomers">0</h3>
-                                <span class="stat-sub">Registered KYC clients</span>
+                                <span class="stat-sub">KYC-registered</span>
                             </div>
                         </div>
                         <div class="stat-card">
-                            <div class="stat-icon">🏛️</div>
                             <div class="stat-info">
-                                <span class="stat-label">Branch Network</span>
+                                <span class="stat-label">Branches</span>
                                 <h3 class="stat-value" id="statBranches">0</h3>
-                                <span class="stat-sub">Operational Branches</span>
+                                <span class="stat-sub">Operational</span>
                             </div>
                         </div>
                         <div class="stat-card">
-                            <div class="stat-icon">📑</div>
                             <div class="stat-info">
-                                <span class="stat-label">Loan Volume</span>
+                                <span class="stat-label">Loans</span>
                                 <h3 class="stat-value" id="statLoans">0</h3>
-                                <span class="stat-sub">Trigger-validated applications</span>
+                                <span class="stat-sub">Checked by trg_check_loan</span>
                             </div>
                         </div>
                     </div>
 
                     <!-- QUICK ACTIONS ROW -->
                     <div class="quick-actions-bar">
-                        <h3>Quick Banking Actions</h3>
+                        <h3>Quick actions</h3>
                         <div class="quick-action-buttons">
                             <button class="quick-btn" onclick="App.openModal('modalOpenAccount')">
-                                <span class="icon">🏦</span>
-                                <div><strong>Open Account</strong><span>Savings or Current</span></div>
+                                <span class="icon-box"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21v-9"/><path d="M9.5 21v-9"/><path d="M14.5 21v-9"/><path d="M19 21v-9"/><path d="M2 9.5 12 4l10 5.5"/><path d="M3 12h18"/></svg></span>
+                                <div><strong>Open account</strong><span>Savings or current</span></div>
                             </button>
                             <button class="quick-btn" onclick="App.openModal('modalDeposit')">
-                                <span class="icon">💵</span>
-                                <div><strong>Deposit Cash</strong><span>Instant trigger ledger</span></div>
+                                <span class="icon-box"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></span>
+                                <div><strong>Deposit cash</strong><span>Credit any account</span></div>
                             </button>
                             <button class="quick-btn" onclick="App.openModal('modalWithdraw')">
-                                <span class="icon">🏧</span>
-                                <div><strong>Withdraw Cash</strong><span>Polymorphic rule checks</span></div>
+                                <span class="icon-box"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/></svg></span>
+                                <div><strong>Withdraw cash</strong><span>Checks minimum balance</span></div>
                             </button>
                             <button class="quick-btn" onclick="App.switchTab('transfer')">
-                                <span class="icon">🔁</span>
-                                <div><strong>Transfer Funds</strong><span>sp_transfer_funds</span></div>
+                                <span class="icon-box"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg></span>
+                                <div><strong>Transfer funds</strong><span>Between two accounts</span></div>
                             </button>
                             <button class="quick-btn" onclick="App.openModal('modalApplyLoan')">
-                                <span class="icon">📝</span>
-                                <div><strong>Apply for Loan</strong><span>trg_check_loan trigger</span></div>
+                                <span class="icon-box"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v5h5"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg></span>
+                                <div><strong>Apply for loan</strong><span>Home, car or personal</span></div>
                             </button>
                         </div>
                     </div>
@@ -223,10 +220,10 @@
                         <div class="card recent-txns-card">
                             <div class="card-header">
                                 <div>
-                                    <h3>Recent Transaction Activity</h3>
+                                    <h3>Recent transactions</h3>
                                     <span class="card-subtitle">Automatic audit trail recorded by trg_log_transaction</span>
                                 </div>
-                                <button class="btn btn-secondary btn-sm" onclick="App.switchTab('transactions')">View All</button>
+                                <button class="btn btn-secondary btn-sm" onclick="App.switchTab('transactions')">View all</button>
                             </div>
                             <div class="table-responsive">
                                 <table class="data-table" id="dashboardTxnTable">
@@ -235,8 +232,8 @@
                                             <th>Txn ID</th>
                                             <th>Account</th>
                                             <th>Type</th>
-                                            <th>Amount</th>
-                                            <th>Balance After</th>
+                                            <th class="num">Amount</th>
+                                            <th class="num">Balance after</th>
                                             <th>Timestamp</th>
                                         </tr>
                                     </thead>
@@ -250,10 +247,10 @@
                         <div class="card branch-summary-card">
                             <div class="card-header">
                                 <div>
-                                    <h3>Branch Liquidity Breakdown</h3>
-                                    <span class="card-subtitle">Aggregate data via SQL GROUP BY query</span>
+                                    <h3>Branch liquidity</h3>
+                                    <span class="card-subtitle">Balances by branch, from a GROUP BY query</span>
                                 </div>
-                                <button class="btn btn-secondary btn-sm" onclick="App.switchTab('reports')">Full Report</button>
+                                <button class="btn btn-secondary btn-sm" onclick="App.switchTab('reports')">Full report</button>
                             </div>
                             <div class="branch-bars-container" id="dashboardBranchBars">
                                 <div class="text-center text-muted">Loading branch metrics...</div>
@@ -266,23 +263,23 @@
                 <section class="tab-pane" id="pane-accounts">
                     <div class="page-title-row">
                         <div>
-                            <h1>Bank Accounts</h1>
-                            <p class="subtitle">Complete view of customer accounts with polymorphic rules and passbook access</p>
+                            <h1>Bank accounts</h1>
+                            <p class="subtitle">Every customer account, with passbook and statement access</p>
                         </div>
                         <div class="actions-group">
-                            <button class="btn btn-primary" onclick="App.openModal('modalOpenAccount')">+ Open New Account</button>
+                            <button class="btn btn-primary" onclick="App.openModal('modalOpenAccount')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Open new account</button>
                         </div>
                     </div>
 
                     <div class="card">
                         <div class="card-toolbar">
                             <div class="toolbar-filters">
-                                <button class="filter-pill active" data-filter="all" onclick="App.filterAccounts('all')">All Accounts</button>
-                                <button class="filter-pill" data-filter="SAVINGS" onclick="App.filterAccounts('SAVINGS')">Savings (Min Rs. 1000, 4% Interest)</button>
-                                <button class="filter-pill" data-filter="CURRENT" onclick="App.filterAccounts('CURRENT')">Current (Overdraft Rs. 10,000)</button>
+                                <button class="filter-pill active" data-filter="all" onclick="App.filterAccounts('all')">All accounts</button>
+                                <button class="filter-pill" data-filter="SAVINGS" onclick="App.filterAccounts('SAVINGS')">Savings · 4%, min Rs. 1,000</button>
+                                <button class="filter-pill" data-filter="CURRENT" onclick="App.filterAccounts('CURRENT')">Current · Rs. 10,000 overdraft</button>
                             </div>
                             <div class="toolbar-search">
-                                <input type="text" id="accountSearchInput" placeholder="Filter by Account #, Name, IFSC..." oninput="App.renderAccountsTable()">
+                                <input type="text" id="accountSearchInput" placeholder="Filter by account, name, IFSC" oninput="App.renderAccountsTable()">
                             </div>
                         </div>
 
@@ -293,10 +290,10 @@
                                         <th>Account #</th>
                                         <th>Customer</th>
                                         <th>Branch</th>
-                                        <th>IFSC Code</th>
+                                        <th>IFSC code</th>
                                         <th>Type</th>
-                                        <th>Balance (Rs.)</th>
-                                        <th>Opened Date</th>
+                                        <th class="num">Balance (Rs.)</th>
+                                        <th>Opened on</th>
                                         <th>Actions</th>
                                     </tr>
                                 </thead>
@@ -312,39 +309,39 @@
                 <section class="tab-pane" id="pane-transfer">
                     <div class="page-title-row">
                         <div>
-                            <h1>Fund Transfer Portal</h1>
-                            <p class="subtitle">Atomic multi-account transfer executed via Stored Procedure <code>sp_transfer_funds</code></p>
+                            <h1>Fund transfer</h1>
+                            <p class="subtitle">Atomic transfer between two accounts, run by the stored procedure <code>sp_transfer_funds</code></p>
                         </div>
                     </div>
 
                     <div class="transfer-grid">
                         <div class="card transfer-card">
                             <div class="card-header">
-                                <h3>Transfer Details</h3>
-                                <span class="badge badge-accent">ACID Compliant</span>
+                                <h3>Transfer details</h3>
+                                <span class="badge badge-accent">ACID compliant</span>
                             </div>
                             <form id="transferForm" onsubmit="App.handleTransferSubmit(event)">
                                 <div class="form-group">
-                                    <label for="transferFrom">Source Account (Debited)</label>
+                                    <label for="transferFrom">From account (debited)</label>
                                     <select id="transferFrom" required onchange="App.updateTransferSourceBalance()">
                                         <option value="">Select source account...</option>
                                     </select>
-                                    <div class="form-help" id="transferSourceBalanceText">Available Balance: -</div>
+                                    <div class="form-help" id="transferSourceBalanceText">Available balance: -</div>
                                 </div>
 
                                 <div class="transfer-arrow-divider">
-                                    <div class="arrow-circle">⬇️</div>
+                                    <div class="arrow-circle"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></div>
                                 </div>
 
                                 <div class="form-group">
-                                    <label for="transferTo">Target Account (Credited)</label>
+                                    <label for="transferTo">To account (credited)</label>
                                     <select id="transferTo" required>
                                         <option value="">Select destination account...</option>
                                     </select>
                                 </div>
 
                                 <div class="form-group">
-                                    <label for="transferAmount">Transfer Amount (Rs.)</label>
+                                    <label for="transferAmount">Amount (Rs.)</label>
                                     <input type="number" id="transferAmount" step="0.01" min="1" placeholder="Enter amount to transfer" required>
                                     <div class="quick-amount-pills">
                                         <button type="button" onclick="App.setTransferAmount(500)">Rs. 500</button>
@@ -357,41 +354,41 @@
 
                                 <div class="form-group"><label for="transferPin">Transaction PIN (4 digits)</label><input id="transferPin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></div>
                                 <button type="submit" class="btn btn-primary btn-block btn-lg" id="btnSubmitTransfer">
-                                    <span>Execute Stored Procedure Transfer</span>
+                                    <span>Transfer funds</span>
                                 </button>
                             </form>
                         </div>
 
                         <div class="card transfer-info-card">
                             <div class="card-header">
-                                <h3>DBMS Transaction Highlights</h3>
+                                <h3>How the transfer is protected</h3>
                             </div>
                             <div class="feature-bullets">
                                 <div class="bullet-item">
-                                    <div class="bullet-icon">🔒</div>
+                                    <div class="bullet-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
                                     <div>
-                                        <strong>Pessimistic Row Locking</strong>
+                                        <strong>Row locking</strong>
                                         <p>Executes <code>SELECT ... FOR UPDATE</code> on source account to prevent concurrent race conditions.</p>
                                     </div>
                                 </div>
                                 <div class="bullet-item">
-                                    <div class="bullet-icon">⚡</div>
+                                    <div class="bullet-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></div>
                                     <div>
-                                        <strong>Automatic Rollback</strong>
+                                        <strong>Automatic rollback</strong>
                                         <p>If source balance is insufficient or target does not exist, transaction immediately executes <code>ROLLBACK</code>.</p>
                                     </div>
                                 </div>
                                 <div class="bullet-item">
-                                    <div class="bullet-icon">📝</div>
+                                    <div class="bullet-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></div>
                                     <div>
-                                        <strong>Dual Trigger Auditing</strong>
+                                        <strong>Trigger audit trail</strong>
                                         <p>Database trigger <code>trg_log_transaction</code> automatically logs both <code>TRANSFER_OUT</code> and <code>TRANSFER_IN</code> ledger records.</p>
                                     </div>
                                 </div>
                             </div>
 
                             <div class="last-result-box" id="transferResultBox" style="display:none;">
-                                <h4>Procedure Output:</h4>
+                                <h4>Procedure result</h4>
                                 <div id="transferResultText"></div>
                             </div>
                         </div>
@@ -402,7 +399,7 @@
                 <section class="tab-pane" id="pane-transactions">
                     <div class="page-title-row">
                         <div>
-                            <h1>Transaction Ledger & Mini-Statement</h1>
+                            <h1>Transaction ledger</h1>
                             <p class="subtitle">Complete financial audit log with stored procedure <code>sp_mini_statement</code> support</p>
                         </div>
                     </div>
@@ -410,15 +407,15 @@
                     <div class="card">
                         <div class="card-toolbar">
                             <div class="mini-statement-selector">
-                                <label for="statementAccountSelect"><strong>Select Account for Mini-Statement:</strong></label>
+                                <label for="statementAccountSelect"><strong>Mini-statement for</strong></label>
                                 <select id="statementAccountSelect" onchange="App.loadAccountMiniStatement()">
-                                    <option value="">-- All Bank Transactions (Global Ledger) --</option>
+                                    <option value="">All accounts (full ledger)</option>
                                 </select>
                             </div>
                             <div class="actions-group">
-                                <button class="btn btn-secondary btn-sm" onclick="App.exportTransactionsCSV()">📥 Export CSV</button>
-                                <button class="btn btn-secondary btn-sm" onclick="App.refreshTransactions()">🔄 Refresh</button>
-                                <button class="btn btn-secondary btn-sm" onclick="window.print()">🖨️ Print Passbook</button>
+                                <button class="btn btn-secondary btn-sm" onclick="App.exportTransactionsCSV()"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>Export CSV</button>
+                                <button class="btn btn-secondary btn-sm" onclick="App.refreshTransactions()"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>Refresh</button>
+                                <button class="btn btn-secondary btn-sm" onclick="window.print()"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>Print passbook</button>
                             </div>
                         </div>
 
@@ -432,9 +429,9 @@
                                     <tr>
                                         <th>Txn #</th>
                                         <th>Account #</th>
-                                        <th>Transaction Type</th>
-                                        <th>Amount (Rs.)</th>
-                                        <th>Balance After (Rs.)</th>
+                                        <th>Transaction type</th>
+                                        <th class="num">Amount (Rs.)</th>
+                                        <th class="num">Balance after (Rs.)</th>
                                         <th>Timestamp</th>
                                     </tr>
                                 </thead>
@@ -450,18 +447,18 @@
                 <section class="tab-pane" id="pane-loans">
                     <div class="page-title-row">
                         <div>
-                            <h1>Loans & Credit Facilities</h1>
+                            <h1>Loans & credit facilities</h1>
                             <p class="subtitle">Loan applications validated by database trigger <code>trg_check_loan</code></p>
                         </div>
                         <div class="actions-group">
-                            <button class="btn btn-primary" onclick="App.openModal('modalApplyLoan')">+ Apply for Loan</button>
+                            <button class="btn btn-primary" onclick="App.openModal('modalApplyLoan')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Apply for loan</button>
                         </div>
                     </div>
 
                     <div class="alert-info-box">
-                        <span class="icon">🛡️</span>
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>
                         <div>
-                            <strong>Trigger Protection Rule (<code>trg_check_loan</code>):</strong>
+                            <strong>Loan eligibility (<code>trg_check_loan</code>)</strong>
                             Loan applications are validated at the database layer. Any applicant without an active bank account is rejected with SQLSTATE 45000.
                         </div>
                     </div>
@@ -469,19 +466,18 @@
                     <div class="loans-grid">
                         <div class="card emi-calc-card">
                             <div class="card-header">
-                                <h3>🧮 Interactive EMI Calculator</h3>
-                                <span class="badge badge-accent">Financial Tool</span>
+                                <h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M8 6h8"/><path d="M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15v3M8 18h.01M12 18h.01"/></svg>EMI calculator</h3>
                             </div>
                             <div class="form-group">
-                                <label for="emiAmount">Loan Amount: <strong id="emiAmountLabel">Rs. 5,00,000</strong></label>
+                                <label for="emiAmount">Loan amount: <strong id="emiAmountLabel">Rs. 5,00,000</strong></label>
                                 <input type="range" id="emiAmount" min="25000" max="5000000" step="25000" value="500000" oninput="App.calculateEMI()">
                             </div>
                             <div class="form-group">
-                                <label for="emiRate">Annual Interest Rate: <strong id="emiRateLabel">8.5%</strong></label>
+                                <label for="emiRate">Annual interest rate: <strong id="emiRateLabel">8.5%</strong></label>
                                 <input type="range" id="emiRate" min="5" max="24" step="0.25" value="8.5" oninput="App.calculateEMI()">
                             </div>
                             <div class="form-group">
-                                <label for="emiTenure">Tenure: <strong id="emiTenureLabel">36 Months (3 Yrs)</strong></label>
+                                <label for="emiTenure">Tenure: <strong id="emiTenureLabel">36 months (3 Yrs)</strong></label>
                                 <input type="range" id="emiTenure" min="6" max="240" step="6" value="36" oninput="App.calculateEMI()">
                             </div>
                             <div class="emi-result-cards">
@@ -490,11 +486,11 @@
                                     <strong id="emiMonthlyPayment">Rs. 0.00</strong>
                                 </div>
                                 <div class="emi-metric">
-                                    <span>Total Interest</span>
+                                    <span>Total interest</span>
                                     <strong id="emiTotalInterest">Rs. 0.00</strong>
                                 </div>
                                 <div class="emi-metric">
-                                    <span>Total Payable</span>
+                                    <span>Total payable</span>
                                     <strong id="emiTotalPayable">Rs. 0.00</strong>
                                 </div>
                             </div>
@@ -502,8 +498,8 @@
 
                         <div class="card">
                             <div class="card-header">
-                                <h3>Loan Accounts & Facilities</h3>
-                                <span class="badge badge-outline">Database Trigger Audited</span>
+                                <h3>Loan accounts & facilities</h3>
+                                <span class="badge badge-outline">Audited by trigger</span>
                             </div>
                             <div class="table-responsive">
                                 <table class="data-table" id="loansTable">
@@ -513,7 +509,7 @@
                                             <th>Customer</th>
                                             <th>Branch</th>
                                             <th>Type</th>
-                                            <th>Outstanding (Rs.)</th>
+                                            <th class="num">Outstanding (Rs.)</th>
                                             <th>Interest</th>
                                             <th>Status</th>
                                             <th>Actions</th>
@@ -532,76 +528,76 @@
                 <section class="tab-pane" id="pane-fds">
                     <div class="page-title-row">
                         <div>
-                            <h1>Fixed Deposits & Term Investments</h1>
-                            <p class="subtitle">Guaranteed high-yield compound interest investments with customizable tenure</p>
+                            <h1>Fixed deposits & term investments</h1>
+                            <p class="subtitle">Term deposits with quarterly compounding and a choice of tenure</p>
                         </div>
                         <div class="actions-group">
-                            <button class="btn btn-primary" onclick="App.openModal('modalOpenFD')">+ Open Fixed Deposit</button>
+                            <button class="btn btn-primary" onclick="App.openModal('modalOpenFD')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Open fixed deposit</button>
                         </div>
                     </div>
 
                     <div class="fd-grid">
                         <div class="card fd-calc-card">
                             <div class="card-header">
-                                <h3>💎 FD Yield & Compounding Calculator</h3>
-                                <span class="badge badge-accent">Compound Quarterly</span>
+                                <h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>FD maturity calculator</h3>
+                                <span class="card-subtitle">Compounded quarterly</span>
                             </div>
                             <div class="form-group">
-                                <label for="fdCalcPrincipal">Principal Investment (Rs.)</label>
+                                <label for="fdCalcPrincipal">Principal investment (Rs.)</label>
                                 <input type="number" id="fdCalcPrincipal" min="1000" step="1000" value="50000" oninput="App.calculateFDProjection()">
                                 <div class="quick-amount-pills">
                                     <button type="button" onclick="document.getElementById('fdCalcPrincipal').value = '25000'; App.calculateFDProjection()">Rs. 25k</button>
                                     <button type="button" onclick="document.getElementById('fdCalcPrincipal').value = '50000'; App.calculateFDProjection()">Rs. 50k</button>
-                                    <button type="button" onclick="document.getElementById('fdCalcPrincipal').value = '100000'; App.calculateFDProjection()">Rs. 1 Lakh</button>
-                                    <button type="button" onclick="document.getElementById('fdCalcPrincipal').value = '500000'; App.calculateFDProjection()">Rs. 5 Lakh</button>
+                                    <button type="button" onclick="document.getElementById('fdCalcPrincipal').value = '100000'; App.calculateFDProjection()">Rs. 1 lakh</button>
+                                    <button type="button" onclick="document.getElementById('fdCalcPrincipal').value = '500000'; App.calculateFDProjection()">Rs. 5 lakh</button>
                                 </div>
                             </div>
                             <div class="form-group">
-                                <label for="fdCalcTenure">Tenure & Interest Rate</label>
+                                <label for="fdCalcTenure">Tenure & interest rate</label>
                                 <select id="fdCalcTenure" onchange="App.calculateFDProjection()">
-                                    <option value="6" data-rate="5.50">6 Months (5.50% p.a.)</option>
-                                    <option value="12" data-rate="6.50" selected>12 Months / 1 Year (6.50% p.a.)</option>
-                                    <option value="24" data-rate="7.00">24 Months / 2 Years (7.00% p.a.)</option>
-                                    <option value="36" data-rate="7.40">36 Months / 3 Years (7.40% p.a.)</option>
-                                    <option value="60" data-rate="7.80">60 Months / 5 Years (7.80% p.a. - Tax Saver)</option>
+                                    <option value="6" data-rate="5.50">6 months (5.50% p.a.)</option>
+                                    <option value="12" data-rate="6.50" selected>12 months / 1 year (6.50% p.a.)</option>
+                                    <option value="24" data-rate="7.00">24 months / 2 years (7.00% p.a.)</option>
+                                    <option value="36" data-rate="7.40">36 months / 3 years (7.40% p.a.)</option>
+                                    <option value="60" data-rate="7.80">60 months / 5 years (7.80% p.a. - tax saver)</option>
                                 </select>
                             </div>
                             <div class="fd-projection-box">
                                 <div class="proj-item">
-                                    <span>Invested Capital</span>
+                                    <span>Invested</span>
                                     <strong id="fdProjPrincipal">Rs. 50,000.00</strong>
                                 </div>
                                 <div class="proj-item">
-                                    <span>Interest Earned</span>
+                                    <span>Interest earned</span>
                                     <strong id="fdProjInterest" style="color:var(--success);">Rs. 3,330.00</strong>
                                 </div>
                                 <div class="proj-item highlight">
-                                    <span>Maturity Payout</span>
+                                    <span>Maturity payout</span>
                                     <strong id="fdProjMaturity">Rs. 53,330.00</strong>
                                 </div>
                             </div>
                             <button type="button" class="btn btn-primary btn-block" style="margin-top: 16px;" onclick="App.openModal('modalOpenFD')">
-                                Book This Fixed Deposit Now
+                                Book this fixed deposit now
                             </button>
                         </div>
 
                         <div class="card">
                             <div class="card-header">
-                                <h3>Active Fixed Deposit Certificates</h3>
-                                <span class="badge badge-outline">Auto-Rollover Available</span>
+                                <h3>Active fixed deposit certificates</h3>
+                                <span class="badge badge-outline">Auto-rollover available</span>
                             </div>
                             <div class="table-responsive">
                                 <table class="data-table" id="fdsTable">
                                     <thead>
                                         <tr>
                                             <th>FD #</th>
-                                            <th>Linked Account</th>
+                                            <th>Linked account</th>
                                             <th>Customer</th>
-                                            <th>Principal (Rs.)</th>
+                                            <th class="num">Principal (Rs.)</th>
                                             <th>Rate</th>
                                             <th>Tenure</th>
-                                            <th>Maturity Date</th>
-                                            <th>Maturity Payout</th>
+                                            <th>Maturity date</th>
+                                            <th class="num">Maturity payout</th>
                                             <th>Status</th>
                                             <th>Actions</th>
                                         </tr>
@@ -619,11 +615,11 @@
                 <section class="tab-pane" id="pane-customers">
                     <div class="page-title-row">
                         <div>
-                            <h1>Customer Directory</h1>
+                            <h1>Customer directory</h1>
                             <p class="subtitle">Registered bank customers with KYC details and linked accounts</p>
                         </div>
                         <div class="actions-group">
-                            <button class="btn btn-primary" onclick="App.openModal('modalAddCustomer')">+ Add Customer</button>
+                            <button class="btn btn-primary" onclick="App.openModal('modalAddCustomer')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Add customer</button>
                         </div>
                     </div>
 
@@ -633,10 +629,10 @@
                                 <thead>
                                     <tr>
                                         <th>Customer ID</th>
-                                        <th>Full Name</th>
-                                        <th>Phone Number</th>
-                                        <th>Email Address</th>
-                                        <th>Residential Address</th>
+                                        <th>Full name</th>
+                                        <th>Phone number</th>
+                                        <th>Email address</th>
+                                        <th>Residential address</th>
                                         <th>Actions</th>
                                     </tr>
                                 </thead>
@@ -652,11 +648,11 @@
                 <section class="tab-pane" id="pane-branches">
                     <div class="page-title-row">
                         <div>
-                            <h1>Branch Network</h1>
+                            <h1>Branch network</h1>
                             <p class="subtitle">Physical branches with IFSC codes, cities, and aggregate metrics</p>
                         </div>
                         <div class="actions-group">
-                            <button class="btn btn-primary" onclick="App.openModal('modalAddBranch')">+ Add Branch</button>
+                            <button class="btn btn-primary" onclick="App.openModal('modalAddBranch')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Add branch</button>
                         </div>
                     </div>
 
@@ -666,11 +662,11 @@
                                 <thead>
                                     <tr>
                                         <th>Branch ID</th>
-                                        <th>Branch Name</th>
-                                        <th>IFSC Code</th>
+                                        <th>Branch name</th>
+                                        <th>IFSC code</th>
                                         <th>City</th>
-                                        <th>Total Accounts</th>
-                                        <th>Total Balance (Rs.)</th>
+                                        <th>Total accounts</th>
+                                        <th class="num">Total balance (Rs.)</th>
                                     </tr>
                                 </thead>
                                 <tbody id="branchesTableBody">
@@ -685,7 +681,7 @@
                 <section class="tab-pane" id="pane-reports">
                     <div class="page-title-row">
                         <div>
-                            <h1>Branch Analytical Report</h1>
+                            <h1>Branch analytical report</h1>
                             <p class="subtitle">Aggregate SQL analytics grouped by branch network with total balances and liquidity</p>
                         </div>
                     </div>
@@ -700,11 +696,11 @@
                                     <thead>
                                         <tr>
                                             <th>Branch ID</th>
-                                            <th>Branch Name</th>
-                                            <th>IFSC Code</th>
+                                            <th>Branch name</th>
+                                            <th>IFSC code</th>
                                             <th>City</th>
-                                            <th>Active Accounts</th>
-                                            <th>Total Balance (Rs.)</th>
+                                            <th>Active accounts</th>
+                                            <th class="num">Total balance (Rs.)</th>
                                         </tr>
                                     </thead>
                                     <tbody id="reportTableBody">
@@ -716,7 +712,7 @@
 
                         <div class="card">
                             <div class="card-header">
-                                <h3>Branch Performance Breakdown</h3>
+                                <h3>Branch performance breakdown</h3>
                             </div>
                             <div class="branch-bars-container" id="reportBranchBars">
                                 <div class="text-center text-muted">Loading metrics...</div>
@@ -735,39 +731,39 @@
     <div class="modal-backdrop" id="modalOpenAccount">
         <div class="modal">
             <div class="modal-header">
-                <h3>Open New Bank Account</h3>
-                <button class="modal-close" onclick="App.closeModal('modalOpenAccount')">&times;</button>
+                <h3>Open new bank account</h3>
+                <button class="modal-close" onclick="App.closeModal('modalOpenAccount')" aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
             </div>
             <form id="formOpenAccount" onsubmit="App.handleOpenAccountSubmit(event)">
                 <div class="modal-body">
                     <div class="form-group">
-                        <label for="accCustomerId">Select Customer *</label>
+                        <label for="accCustomerId">Select customer *</label>
                         <select id="accCustomerId" required>
-                            <option value="">-- Choose Customer --</option>
+                            <option value="">-- Choose customer --</option>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="accBranchId">Select Branch *</label>
+                        <label for="accBranchId">Select branch *</label>
                         <select id="accBranchId" required>
-                            <option value="">-- Choose Branch --</option>
+                            <option value="">-- Choose branch --</option>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="accType">Account Type *</label>
+                        <label for="accType">Account type *</label>
                         <select id="accType" required onchange="App.handleAccTypeChange()">
-                            <option value="SAVINGS">Savings Account (4% Annual Interest, Min Rs. 1000)</option>
-                            <option value="CURRENT">Current Account (Overdraft up to Rs. 10,000, 0% Interest)</option>
+                            <option value="SAVINGS">Savings account (4% annual interest, min Rs. 1000)</option>
+                            <option value="CURRENT">Current account (overdraft up to Rs. 10,000, 0% interest)</option>
                         </select>
                         <div class="form-help" id="accTypeRuleHelp">Minimum opening deposit: Rs. 1000.00</div>
                     </div>
                     <div class="form-group">
-                        <label for="accInitialBalance">Opening Deposit Amount (Rs.) *</label>
+                        <label for="accInitialBalance">Opening deposit amount (Rs.) *</label>
                         <input type="number" id="accInitialBalance" step="0.01" min="0" value="1000.00" required>
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" onclick="App.closeModal('modalOpenAccount')">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Open Account</button>
+                    <button type="submit" class="btn btn-primary">Open account</button>
                 </div>
             </form>
         </div>
@@ -777,20 +773,20 @@
     <div class="modal-backdrop" id="modalDeposit">
         <div class="modal">
             <div class="modal-header">
-                <h3>Deposit Cash Funds</h3>
-                <button class="modal-close" onclick="App.closeModal('modalDeposit')">&times;</button>
+                <h3>Deposit cash funds</h3>
+                <button class="modal-close" onclick="App.closeModal('modalDeposit')" aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
             </div>
             <form id="formDeposit" onsubmit="App.handleDepositSubmit(event)">
                 <div class="modal-body">
                     <div class="form-group">
-                        <label for="depositAccountSelect">Account No *</label>
+                        <label for="depositAccountSelect">Account no *</label>
                         <select id="depositAccountSelect" required onchange="App.updateDepositPreview()">
-                            <option value="">-- Select Account --</option>
+                            <option value="">-- Select account --</option>
                         </select>
-                        <div class="form-help" id="depositCurrentBal">Current Balance: -</div>
+                        <div class="form-help" id="depositCurrentBal">Current balance: -</div>
                     </div>
                     <div class="form-group">
-                        <label for="depositAmount">Deposit Amount (Rs.) *</label>
+                        <label for="depositAmount">Deposit amount (Rs.) *</label>
                         <input type="number" id="depositAmount" step="0.01" min="1" placeholder="Enter deposit amount" required>
                         <div class="quick-amount-pills">
                             <button type="button" onclick="document.getElementById('depositAmount').value = '1000'">Rs. 1,000</button>
@@ -799,7 +795,7 @@
                         </div>
                     </div>
                     <div class="note-box">
-                        ⚡ <strong>Note:</strong> Transaction will be recorded by database trigger <code>trg_log_transaction</code>.
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span>Recorded automatically by the database trigger <code>trg_log_transaction</code></span>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -814,20 +810,20 @@
     <div class="modal-backdrop" id="modalWithdraw">
         <div class="modal">
             <div class="modal-header">
-                <h3>Withdraw Cash Funds</h3>
-                <button class="modal-close" onclick="App.closeModal('modalWithdraw')">&times;</button>
+                <h3>Withdraw cash funds</h3>
+                <button class="modal-close" onclick="App.closeModal('modalWithdraw')" aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
             </div>
             <form id="formWithdraw" onsubmit="App.handleWithdrawSubmit(event)">
                 <div class="modal-body">
                     <div class="form-group">
-                        <label for="withdrawAccountSelect">Account No *</label>
+                        <label for="withdrawAccountSelect">Account no *</label>
                         <select id="withdrawAccountSelect" required onchange="App.updateWithdrawPreview()">
-                            <option value="">-- Select Account --</option>
+                            <option value="">-- Select account --</option>
                         </select>
-                        <div class="form-help" id="withdrawCurrentBal">Current Balance: -</div>
+                        <div class="form-help" id="withdrawCurrentBal">Current balance: -</div>
                     </div>
                     <div class="form-group">
-                        <label for="withdrawAmount">Withdrawal Amount (Rs.) *</label>
+                        <label for="withdrawAmount">Withdrawal amount (Rs.) *</label>
                         <input type="number" id="withdrawAmount" step="0.01" min="1" placeholder="Enter withdrawal amount" required>
                     </div>
                     <div class="form-group"><label for="withdrawPin">Transaction PIN *</label><input id="withdrawPin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></div>
@@ -847,31 +843,31 @@
     <div class="modal-backdrop" id="modalAddCustomer">
         <div class="modal">
             <div class="modal-header">
-                <h3>Register New Customer</h3>
-                <button class="modal-close" onclick="App.closeModal('modalAddCustomer')">&times;</button>
+                <h3>Register new customer</h3>
+                <button class="modal-close" onclick="App.closeModal('modalAddCustomer')" aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
             </div>
             <form id="formAddCustomer" onsubmit="App.handleAddCustomerSubmit(event)">
                 <div class="modal-body">
                     <div class="form-group">
-                        <label for="custName">Full Name *</label>
+                        <label for="custName">Full name *</label>
                         <input type="text" id="custName" placeholder="e.g. Rahul Sharma" required>
                     </div>
                     <div class="form-group">
-                        <label for="custPhone">Phone Number *</label>
+                        <label for="custPhone">Phone number *</label>
                         <input type="tel" id="custPhone" placeholder="10-digit mobile number" required>
                     </div>
                     <div class="form-group">
-                        <label for="custEmail">Email Address</label>
+                        <label for="custEmail">Email address</label>
                         <input type="email" id="custEmail" placeholder="e.g. rahul@example.com">
                     </div>
                     <div class="form-group">
-                        <label for="custAddress">Residential Address</label>
-                        <textarea id="custAddress" rows="2" placeholder="Street, City, Postal Code"></textarea>
+                        <label for="custAddress">Residential address</label>
+                        <textarea id="custAddress" rows="2" placeholder="Street, city, postal code"></textarea>
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" onclick="App.closeModal('modalAddCustomer')">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Register Customer</button>
+                    <button type="submit" class="btn btn-primary">Register customer</button>
                 </div>
             </form>
         </div>
@@ -881,17 +877,17 @@
     <div class="modal-backdrop" id="modalAddBranch">
         <div class="modal">
             <div class="modal-header">
-                <h3>Add New Branch</h3>
-                <button class="modal-close" onclick="App.closeModal('modalAddBranch')">&times;</button>
+                <h3>Add new branch</h3>
+                <button class="modal-close" onclick="App.closeModal('modalAddBranch')" aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
             </div>
             <form id="formAddBranch" onsubmit="App.handleAddBranchSubmit(event)">
                 <div class="modal-body">
                     <div class="form-group">
-                        <label for="brName">Branch Name *</label>
+                        <label for="brName">Branch name *</label>
                         <input type="text" id="brName" placeholder="e.g. Bandra West Branch" required>
                     </div>
                     <div class="form-group">
-                        <label for="brIfsc">IFSC Code (11 characters) *</label>
+                        <label for="brIfsc">IFSC code (11 characters) *</label>
                         <input type="text" id="brIfsc" placeholder="e.g. BANK0001003" maxlength="11" required>
                     </div>
                     <div class="form-group">
@@ -901,7 +897,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" onclick="App.closeModal('modalAddBranch')">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Add Branch</button>
+                    <button type="submit" class="btn btn-primary">Add branch</button>
                 </div>
             </form>
         </div>
@@ -911,48 +907,48 @@
     <div class="modal-backdrop" id="modalApplyLoan">
         <div class="modal">
             <div class="modal-header">
-                <h3>Apply for Bank Loan</h3>
-                <button class="modal-close" onclick="App.closeModal('modalApplyLoan')">&times;</button>
+                <h3>Apply for bank loan</h3>
+                <button class="modal-close" onclick="App.closeModal('modalApplyLoan')" aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
             </div>
             <form id="formApplyLoan" onsubmit="App.handleApplyLoanSubmit(event)">
                 <div class="modal-body">
                     <div class="form-group">
                         <label for="loanCustId">Customer *</label>
                         <select id="loanCustId" required>
-                            <option value="">-- Choose Applicant --</option>
+                            <option value="">-- Choose applicant --</option>
                         </select>
                     </div>
                     <div class="form-group">
                         <label for="loanBranchId">Branch *</label>
                         <select id="loanBranchId" required>
-                            <option value="">-- Choose Branch --</option>
+                            <option value="">-- Choose branch --</option>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="loanType">Loan Facility Type *</label>
+                        <label for="loanType">Loan facility type *</label>
                         <select id="loanType" required>
-                            <option value="HOME">Home Loan</option>
-                            <option value="PERSONAL">Personal Loan</option>
-                            <option value="CAR">Vehicle / Car Loan</option>
-                            <option value="EDUCATION">Education Loan</option>
-                            <option value="BUSINESS">Business Enterprise Loan</option>
+                            <option value="HOME">Home loan</option>
+                            <option value="PERSONAL">Personal loan</option>
+                            <option value="CAR">Vehicle / car loan</option>
+                            <option value="EDUCATION">Education loan</option>
+                            <option value="BUSINESS">Business enterprise loan</option>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="loanAmount">Loan Amount (Rs.) *</label>
+                        <label for="loanAmount">Loan amount (Rs.) *</label>
                         <input type="number" id="loanAmount" step="1000" min="1000" placeholder="e.g. 500000" required>
                     </div>
                     <div class="form-group">
-                        <label for="loanInterestRate">Annual Interest Rate (%) *</label>
+                        <label for="loanInterestRate">Annual interest rate (%) *</label>
                         <input type="number" id="loanInterestRate" step="0.1" min="1" max="30" value="8.5" required>
                     </div>
                     <div class="alert-info-box">
-                        ⚠️ <strong>Trigger Check:</strong> If the selected applicant has no active account in the bank, trigger <code>trg_check_loan</code> will reject the loan!
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></svg><span>Applicants need an active account. Otherwise the database trigger <code>trg_check_loan</code> rejects the loan.</span>
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" onclick="App.closeModal('modalApplyLoan')">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Submit Application</button>
+                    <button type="submit" class="btn btn-primary">Submit application</button>
                 </div>
             </form>
         </div>
@@ -962,8 +958,8 @@
     <div class="modal-backdrop" id="modalAccountDetails">
         <div class="modal modal-lg">
             <div class="modal-header">
-                <h3>Account Passbook Details</h3>
-                <button class="modal-close" onclick="App.closeModal('modalAccountDetails')">&times;</button>
+                <h3>Account passbook details</h3>
+                <button class="modal-close" onclick="App.closeModal('modalAccountDetails')" aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
             </div>
             <div class="modal-body" id="accountDetailsContent">
                 <div class="text-center">Loading details...</div>
@@ -978,39 +974,39 @@
     <div class="modal-backdrop" id="modalOpenFD">
         <div class="modal">
             <div class="modal-header">
-                <h3>Open New Fixed Deposit (FD)</h3>
-                <button class="modal-close" onclick="App.closeModal('modalOpenFD')">&times;</button>
+                <h3>Open new fixed deposit (FD)</h3>
+                <button class="modal-close" onclick="App.closeModal('modalOpenFD')" aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
             </div>
             <form id="formOpenFD" onsubmit="App.handleOpenFDSubmit(event)">
                 <div class="modal-body">
                     <div class="form-group">
-                        <label for="fdSourceAccount">Debit From Account *</label>
+                        <label for="fdSourceAccount">Debit from account *</label>
                         <select id="fdSourceAccount" required onchange="App.updateFDSourceBalance()">
-                            <option value="">-- Select Source Account --</option>
+                            <option value="">-- Select source account --</option>
                         </select>
-                        <div class="form-help" id="fdSourceBalText">Available Balance: -</div>
+                        <div class="form-help" id="fdSourceBalText">Available balance: -</div>
                     </div>
                     <div class="form-group">
-                        <label for="fdPrincipal">Deposit Principal (Rs.) *</label>
+                        <label for="fdPrincipal">Deposit principal (Rs.) *</label>
                         <input type="number" id="fdPrincipal" min="1000" step="1000" value="25000" required oninput="App.updateFDModalProjection()">
                     </div>
                     <div class="form-group">
-                        <label for="fdTenure">Investment Tenure *</label>
+                        <label for="fdTenure">Investment tenure *</label>
                         <select id="fdTenure" required onchange="App.updateFDModalProjection()">
-                            <option value="6" data-rate="5.50">6 Months (5.50% p.a.)</option>
-                            <option value="12" data-rate="6.50" selected>12 Months / 1 Year (6.50% p.a.)</option>
-                            <option value="24" data-rate="7.00">24 Months / 2 Years (7.00% p.a.)</option>
-                            <option value="36" data-rate="7.40">36 Months / 3 Years (7.40% p.a.)</option>
-                            <option value="60" data-rate="7.80">60 Months / 5 Years (7.80% p.a.)</option>
+                            <option value="6" data-rate="5.50">6 months (5.50% p.a.)</option>
+                            <option value="12" data-rate="6.50" selected>12 months / 1 year (6.50% p.a.)</option>
+                            <option value="24" data-rate="7.00">24 months / 2 years (7.00% p.a.)</option>
+                            <option value="36" data-rate="7.40">36 months / 3 years (7.40% p.a.)</option>
+                            <option value="60" data-rate="7.80">60 months / 5 years (7.80% p.a.)</option>
                         </select>
                     </div>
                     <div class="note-box" id="fdModalProjection">
-                        💎 Estimated Maturity Value: <strong>Rs. 26,665.00</strong> (Maturity Date: -)
+                        Estimated maturity value: <strong>Rs. 26,665.00</strong> (maturity date: -)
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" onclick="App.closeModal('modalOpenFD')">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Create Fixed Deposit</button>
+                    <button type="submit" class="btn btn-primary">Create fixed deposit</button>
                 </div>
             </form>
         </div>
@@ -1020,8 +1016,8 @@
     <div class="modal-backdrop" id="modalPayLoan">
         <div class="modal">
             <div class="modal-header">
-                <h3>Pay Loan EMI / Installment</h3>
-                <button class="modal-close" onclick="App.closeModal('modalPayLoan')">&times;</button>
+                <h3>Pay loan EMI / installment</h3>
+                <button class="modal-close" onclick="App.closeModal('modalPayLoan')" aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
             </div>
             <form id="formPayLoan" onsubmit="App.handlePayLoanSubmit(event)">
                 <input type="hidden" id="payLoanId">
@@ -1030,19 +1026,19 @@
                         <div id="payLoanMeta">Loading loan info...</div>
                     </div>
                     <div class="form-group">
-                        <label for="payLoanAccount">Payment Debit Account *</label>
+                        <label for="payLoanAccount">Payment debit account *</label>
                         <select id="payLoanAccount" required>
-                            <option value="">-- Choose Account --</option>
+                            <option value="">-- Choose account --</option>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="payLoanAmount">Payment Amount (Rs.) *</label>
+                        <label for="payLoanAmount">Payment amount (Rs.) *</label>
                         <input type="number" id="payLoanAmount" step="100" min="100" required>
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" onclick="App.closeModal('modalPayLoan')">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Confirm EMI Payment</button>
+                    <button type="submit" class="btn btn-primary">Confirm EMI payment</button>
                 </div>
             </form>
         </div>
@@ -1052,8 +1048,8 @@
     <div class="modal-backdrop" id="modalCustomerPortfolio">
         <div class="modal modal-lg">
             <div class="modal-header">
-                <h3>Customer 360° Financial Portfolio</h3>
-                <button class="modal-close" onclick="App.closeModal('modalCustomerPortfolio')">&times;</button>
+                <h3>Customer 360° financial portfolio</h3>
+                <button class="modal-close" onclick="App.closeModal('modalCustomerPortfolio')" aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
             </div>
             <div class="modal-body" id="customerPortfolioContent">
                 <div class="text-center">Loading portfolio...</div>
