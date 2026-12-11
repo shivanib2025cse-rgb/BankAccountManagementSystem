@@ -1357,7 +1357,3 @@ input[type=range]::-webkit-slider-thumb:hover {
 .auth-logo{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:14px;background:#2563eb;color:white;font-weight:800}
 .auth-register{margin-top:24px}.auth-register summary{cursor:pointer;color:#93c5fd}.auth-card #authMessage{min-height:1.5em;margin-top:14px;color:#fca5a5}
 .session-warning{position:fixed;z-index:10001;top:18px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:18px;padding:14px 18px;border-radius:12px;background:#7c2d12;color:#fff;box-shadow:0 10px 35px #0008}
-
-/* MagicBento feature grid on the dashboard */
-.bento-section { margin: 0 0 28px; }
-.bento-section h3 { margin: 0 0 14px; }

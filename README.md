@@ -311,15 +311,3 @@ Reason: Loan rejection: Customer has no active account in the bank.
 | **DBMS - Aggregation & Join** | Analytical branch report | `BankDAO.java` (`getBranchReport`) | Uses `LEFT JOIN`, `COUNT()`, `SUM()`, and `GROUP BY b.branch_id, b.branch_name`. |
 
 ---
-
-## Dashboard feature grid (MagicBento)
-
-The "Explore NovaBank" grid on the dashboard is the [React Bits MagicBento](https://reactbits.dev/components/magic-bento) component (JS + CSS variant).
-Its source lives in `frontend/`, and the built files are committed in `web/bento/`, so the Java server and Docker/Render need no Node.js.
-After editing `frontend/src/main.jsx` (card titles, links) or the component, rebuild with:
-
-```bash
-cd frontend
-npm install
-npm run build   # writes web/bento/bento.js and bento.css
-```
